@@ -1,0 +1,2747 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProfileScanner — AI Relationship Intelligence</title>
+  <meta name="description"
+    content="AI-powered relationship intelligence platform for meeting preparation, executive briefings, and professional due diligence.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "react": "https://esm.sh/react@18",
+      "react-dom/client": "https://esm.sh/react-dom@18/client",
+      "lucide-react": "https://esm.sh/lucide-react@0.263.1"
+    }
+  }
+  </script>
+  <script>
+    tailwind.config = {
+      darkMode: ['attribute', '[data-theme="dark"]'],
+      theme: {
+        extend: {
+          fontFamily: {
+            syne: ['Syne', 'sans-serif'],
+            inter: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #f0f4f8;
+      --bg2: #e8edf4;
+      --surface: #ffffff;
+      --surface2: rgba(255, 255, 255, 0.85);
+      --border: rgba(203, 213, 225, 0.9);
+      --border2: rgba(14, 165, 233, 0.2);
+      --text: #0f172a;
+      --text2: #334155;
+      --text3: #64748b;
+      --accent: #0ea5e9;
+      --accent2: #0284c7;
+      --accent-glow: rgba(14, 165, 233, 0.18);
+      --glass-bg: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(203, 213, 225, 0.95);
+      --card-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+      --overlay-bg: rgba(240, 244, 248, 0.97);
+      --input-bg: rgba(255, 255, 255, 0.95);
+      --badge-bg: rgba(14, 165, 233, 0.1);
+      --node-line: rgba(14, 165, 233, 0.3);
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #8b5cf6;
+    }
+
+    [data-theme="dark"] {
+      --bg: #080c14;
+      --bg2: #0c1220;
+      --surface: #111827;
+      --surface2: rgba(17, 24, 39, 0.9);
+      --border: rgba(30, 41, 59, 0.9);
+      --border2: rgba(14, 165, 233, 0.25);
+      --text: #f1f5f9;
+      --text2: #cbd5e1;
+      --text3: #64748b;
+      --accent: #00d4ff;
+      --accent2: #0099bb;
+      --accent-glow: rgba(0, 212, 255, 0.15);
+      --glass-bg: rgba(17, 24, 39, 0.92);
+      --glass-border: rgba(30, 41, 59, 0.95);
+      --card-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+      --overlay-bg: rgba(8, 12, 20, 0.97);
+      --input-bg: rgba(17, 24, 39, 0.98);
+      --badge-bg: rgba(0, 212, 255, 0.1);
+      --node-line: rgba(0, 212, 255, 0.3);
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --purple: #a78bfa;
+    }
+
+    *,
+    ::before,
+    ::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    #root {
+      min-height: 100%;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text3);
+    }
+
+    /* Glass */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+    }
+
+    /* Noise overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+    }
+
+    /* Animations */
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes radarSweep {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes pulseRing {
+      0% {
+        transform: scale(0.8);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(1.2);
+        opacity: 0;
+      }
+    }
+
+    @keyframes particleFloat {
+
+      0%,
+      100% {
+        transform: translateY(0) scale(1);
+        opacity: 0.7;
+      }
+
+      50% {
+        transform: translateY(-20px) scale(1.5);
+        opacity: 1;
+      }
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: 200% 0;
+      }
+
+      100% {
+        background-position: -200% 0;
+      }
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    @keyframes glow-pulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 20px var(--accent-glow);
+      }
+
+      50% {
+        box-shadow: 0 0 40px var(--accent-glow), 0 0 60px var(--accent-glow);
+      }
+    }
+
+    @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes countUp {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes lineGrow {
+      from {
+        width: 0;
+      }
+
+      to {
+        width: 100%;
+      }
+    }
+
+    @keyframes nodeAppear {
+      from {
+        opacity: 0;
+        transform: scale(0.5);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes dash {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .slide-up {
+      animation: slideUp 0.6s ease forwards;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    .float-anim {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .radar-sweep {
+      background: conic-gradient(from 0deg, transparent 270deg, var(--accent) 360deg);
+      border-radius: 50%;
+      animation: radarSweep 2.5s linear infinite;
+    }
+
+    .radar-ring {
+      border: 1px solid var(--border2);
+      border-radius: 50%;
+      animation: pulseRing 2.5s ease-out infinite;
+    }
+
+    .particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: particleFloat 4s ease-in-out infinite;
+    }
+
+    .shimmer {
+      background: linear-gradient(90deg, var(--surface) 25%, var(--bg) 50%, var(--surface) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+
+    .graph-node {
+      animation: float 6s ease-in-out infinite;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .graph-node:hover {
+      transform: scale(1.12);
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 10px var(--accent-glow);
+      transition: width 0.5s ease;
+      border-radius: 9999px;
+    }
+
+    /* Badges */
+    .badge-high {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--green);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    .badge-medium {
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .badge-low {
+      background: rgba(248, 113, 113, 0.15);
+      color: var(--red);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+    }
+
+    /* Tabs */
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(14, 165, 233, 0.08));
+      color: var(--accent);
+      border-color: var(--border2);
+    }
+
+    /* Cards */
+    .section-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      transition: all 0.3s ease;
+    }
+
+    .section-card:hover {
+      border-color: var(--border2);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+      transform: translateY(-1px);
+    }
+
+    /* Candidate cards */
+    .candidate-card {
+      transition: all 0.25s ease;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--glass-bg);
+      border-radius: 12px;
+    }
+
+    .candidate-card:hover {
+      border-color: var(--border2);
+      background: var(--badge-bg);
+      transform: translateY(-2px);
+      box-shadow: var(--card-shadow);
+    }
+
+    .candidate-card.selected {
+      border-color: var(--accent) !important;
+      background: rgba(14, 165, 233, 0.1) !important;
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    /* Timeline */
+    .timeline-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .timeline-line {
+      background: linear-gradient(180deg, var(--accent), transparent);
+      width: 1px;
+    }
+
+    /* Evidence expand */
+    .evidence-expand {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+
+    .evidence-expand.open {
+      max-height: 800px;
+    }
+
+    /* Input styles */
+    input:focus,
+    textarea:focus {
+      outline: none !important;
+      border-color: var(--border2) !important;
+      box-shadow: 0 0 0 3px var(--accent-glow) !important;
+    }
+
+    input,
+    textarea {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--text3);
+    }
+
+    /* Button */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: var(--bg);
+      border: none;
+      box-shadow: 0 0 30px var(--accent-glow), 0 4px 16px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 0 50px var(--accent-glow), 0 8px 24px rgba(0, 0, 0, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      background: var(--border);
+      color: var(--text3);
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Theme toggle */
+    .theme-toggle {
+      transition: all 0.3s ease;
+    }
+
+    /* Gradient heading */
+    .gradient-heading {
+      background: linear-gradient(135deg, var(--text) 0%, var(--accent) 60%, #8b5cf6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Tooltip */
+    .tooltip {
+      position: relative;
+    }
+
+    .tooltip::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text2);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 100;
+      margin-bottom: 4px;
+    }
+
+    .tooltip:hover::after {
+      opacity: 1;
+    }
+
+    /* Score ring */
+    .score-ring {
+      transform: rotate(-90deg);
+    }
+
+    .score-ring-track {
+      fill: none;
+      stroke: var(--border);
+      stroke-width: 4;
+    }
+
+    .score-ring-fill {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 4;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1s ease;
+    }
+
+    /* Graph SVG */
+    .graph-link {
+      stroke: var(--node-line);
+      stroke-width: 1.5;
+      stroke-dasharray: 4 4;
+      fill: none;
+    }
+
+    .graph-node-circle {
+      transition: all 0.2s;
+      filter: drop-shadow(0 0 8px var(--accent-glow));
+    }
+
+    /* Source pill */
+    .source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: var(--badge-bg);
+      border: 1px solid var(--border2);
+      font-size: 11px;
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      transition: all 0.2s;
+    }
+
+    .source-pill:hover {
+      background: rgba(14, 165, 233, 0.2);
+    }
+
+    /* Mobile */
+    @media (max-width: 768px) {
+      .hero-heading {
+        font-size: 1.8rem !important;
+      }
+
+      .tab-scroll {
+        overflow-x: auto;
+        flex-wrap: nowrap !important;
+      }
+    }
+
+    /* Scan overlay particles */
+    .scan-particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0;
+      animation: particleFloat 4s ease-in-out infinite;
+    }
+
+    /* Grid bg pattern */
+    .grid-pattern {
+      background-image:
+        linear-gradient(var(--border2) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border2) 1px, transparent 1px);
+      background-size: 48px 48px;
+      opacity: 0.4;
+    }
+
+    /* Glow orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Confidence breakdown bar */
+    .conf-bar {
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .conf-bar-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 1s ease;
+    }
+
+    /* Relationship graph wrapper */
+    #graph-canvas {
+      width: 100%;
+      height: 420px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* PDF button */
+    .pdf-btn {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(139, 92, 246, 0.1));
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      color: var(--purple);
+      transition: all 0.2s;
+    }
+
+    .pdf-btn:hover {
+      background: rgba(139, 92, 246, 0.25);
+      transform: translateY(-1px);
+    }
+
+    /* Section tabs */
+    .section-tab {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text3);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      font-family: 'Syne', sans-serif;
+    }
+
+    .section-tab.active {
+      color: var(--accent);
+      background: var(--badge-bg);
+      border-color: var(--border2);
+    }
+
+    .section-tab:hover:not(.active) {
+      color: var(--text2);
+      background: var(--surface);
+    }
+
+    /* Animated number */
+    .anim-num {
+      animation: countUp 0.8s ease forwards;
+    }
+
+    /* Blip dots on radar */
+    @keyframes blip {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.3;
+      }
+    }
+
+    .radar-blip {
+      animation: blip 1.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="module">
+    import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+    import { createRoot } from 'react-dom/client';
+    import {
+      Radar, Settings, X, ChevronDown, ChevronUp, ExternalLink,
+      Download, Shield, CheckCircle, Clock, Building2,
+      User, Briefcase, GraduationCap, Globe, Github, Linkedin, Twitter,
+      MessageSquare, TrendingUp, Network, Star, FileText, RefreshCw,
+      Zap, Eye, Lock, Info, BarChart2, Award, MapPin, Phone, Mail,
+      ChevronRight, Plus, Minus, Activity, Target, BookOpen, Coffee,
+      Hash, Layers, Radio, Cpu, Database, Wifi, ArrowRight, Check,
+      Sun, Moon, AlertCircle, Search, Filter, Copy, Share2, Maximize2
+    } from 'lucide-react';
+
+    // ─── CONSTANTS ───────────────────────────────────────────────────────────────
+    const SCAN_MESSAGES = [
+      { icon: '🛰️', text: 'Initiating deep intelligence scan…' },
+      { icon: '🔍', text: 'Querying public data sources…' },
+      { icon: '📡', text: 'Mapping professional signals…' },
+      { icon: '🔗', text: 'Cross-referencing intelligence…' },
+      { icon: '🕸️', text: 'Building relationship network…' },
+      { icon: '🧠', text: 'Running AI analysis models…' },
+      { icon: '✅', text: 'Validating confidence scores…' },
+      { icon: '📋', text: 'Compiling intelligence report…' },
+      { icon: '🔐', text: 'Encrypting and finalizing…' },
+    ];
+
+    const PARTICLE_POSITIONS = [
+      { top: '12%', left: '8%', delay: '0s' }, { top: '22%', right: '10%', delay: '0.8s' },
+      { top: '68%', left: '6%', delay: '1.2s' }, { top: '58%', right: '8%', delay: '0.4s' },
+      { top: '38%', left: '16%', delay: '1.6s' }, { top: '78%', right: '16%', delay: '2s' },
+      { top: '8%', left: '48%', delay: '0.6s' }, { top: '88%', left: '42%', delay: '1s' },
+      { top: '45%', right: '25%', delay: '1.4s' }, { top: '30%', left: '35%', delay: '0.2s' },
+    ];
+
+    const NAV_TABS = [
+      { id: 'overview', icon: FileText, label: 'Executive Brief' },
+      { id: 'timeline', icon: Clock, label: 'Timeline' },
+      { id: 'relationship', icon: Network, label: 'Relationship Graph' },
+      { id: 'communication', icon: MessageSquare, label: 'Comm Style' },
+      { id: 'sources', icon: Shield, label: 'Source Evidence' },
+      { id: 'confidence', icon: BarChart2, label: 'Confidence' },
+    ];
+
+    // ─── UTILITIES ────────────────────────────────────────────────────────────────
+    const getStored = (k, d = '') => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+    const setStored = (k, v) => { try { localStorage.setItem(k, v); } catch { } };
+
+    const confidenceBadge = (score) => {
+      if (score >= 75) return { cls: 'badge-high', label: 'HIGH', icon: '●' };
+      if (score >= 45) return { cls: 'badge-medium', label: 'MED', icon: '●' };
+      return { cls: 'badge-low', label: 'LOW', icon: '●' };
+    };
+
+    const getConfColor = (score) => {
+      if (score >= 75) return 'var(--green)';
+      if (score >= 45) return 'var(--amber)';
+      return 'var(--red)';
+    };
+
+    const formatDate = () => new Date().toISOString().split('T')[0];
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+    const deduplicateResults = (results) => {
+      const seen = new Set();
+      return results.filter(r => {
+        if (!r) return false;
+        const key = ((r.url || '').replace(/^https?:\/\//, '').replace(/\/$/, '').toLowerCase()) || (r.title || '').toLowerCase().slice(0, 60);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    };
+
+    const cache = new Map();
+    const getCached = (key) => { const hit = cache.get(key); if (hit && Date.now() - hit.ts < 300000) return hit.data; return null; };
+    const setCache = (key, data) => cache.set(key, { data, ts: Date.now() });
+    const withRetry = async (fn, retries = 2, delay = 800) => {
+      for (let i = 0; i <= retries; i++) {
+        try { return await fn(); }
+        catch (e) { if (i === retries) throw e; await sleep(delay * (i + 1)); }
+      }
+    };
+
+    const copyToClipboard = (text) => { try { navigator.clipboard.writeText(text); } catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); } };
+
+    // ─── TAVILY SEARCH ─────────────────────────────────────────────────────────────
+    const OPENROUTER_MODELS = [
+      'openai/gpt-oss-120b:free',
+      'deepseek/deepseek-v4-flash:free',
+      'z-ai/glm-4.5-air:free',
+      'mistralai/mistral-7b-instruct:free',
+      'meta-llama/llama-3-8b-instruct:free',
+    ];
+
+    const isTransientStatus = (status) => [429, 500, 503, 504].includes(status);
+    const parseRetryDelayMs = (retryAfter, bodyText) => {
+      if (retryAfter) { const s = Number(retryAfter); if (Number.isFinite(s)) return s * 1000; }
+      const match = bodyText?.match(/"retryDelay"\s*:\s*"(\d+)s"/);
+      return match ? Number(match[1]) * 1000 : null;
+    };
+
+    const tavilySearch = async (query, apiKey, maxResults = 6) => {
+      const cacheKey = `tavily:${query}`;
+      const cached = getCached(cacheKey);
+      if (cached) return cached;
+      return withRetry(async () => {
+        const res = await fetch('https://api.tavily.com/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ api_key: apiKey, query, max_results: maxResults, include_answer: true, include_raw_content: false, search_depth: 'basic' })
+        });
+        if (!res.ok) throw new Error(`Tavily ${res.status}`);
+        const data = await res.json();
+        const results = data.results || [];
+        setCache(cacheKey, results);
+        return results;
+      });
+    };
+
+    const parallelSearch = async (queries, apiKey, concurrency = 3) => {
+      const results = new Array(queries.length).fill(null);
+      for (let i = 0; i < queries.length; i += concurrency) {
+        const batch = queries.slice(i, i + concurrency);
+        const settled = await Promise.allSettled(batch.map(q => tavilySearch(q, apiKey, 6)));
+        settled.forEach((r, idx) => { results[i + idx] = r.status === 'fulfilled' ? r.value : []; });
+      }
+      return results;
+    };
+
+    const buildPersonQueries = (name, company) => {
+      const q = company ? `${name} ${company}` : name;
+      return [
+        `${q} professional background career biography`,
+        `${name} LinkedIn profile professional`,
+        `${name} Twitter OR X posts profile`,
+        `${q} news interview podcast feature`,
+        `${name} conference keynote speaker`,
+        `${name} company board affiliations`,
+        `${name} education alumni awards`,
+        `${name} published articles research papers`,
+        `${name} GitHub portfolio projects`,
+        `"${name}" site:linkedin.com OR site:twitter.com OR site:github.com`,
+        `${name} controversial views opinions statements`,
+        `${name} recent activity 2024 2025`,
+      ];
+    };
+
+    const buildCompanyQueries = (company) => [
+      `${company} company overview history founding`,
+      `${company} CEO leadership executives team`,
+      `${company} funding rounds valuation investors`,
+      `${company} recent news press releases`,
+      `${company} legal controversies issues`,
+      `${company} products services offerings`,
+      `${company} office locations headquarters`,
+      `${company} partnerships acquisitions M&A`,
+      `${company} industry market position competitors`,
+      `${company} site:linkedin.com OR site:crunchbase.com OR site:bloomberg.com`,
+      `${company} employees glassdoor culture reviews`,
+      `${company} financial results earnings`,
+    ];
+
+    // ─── AI MODEL CALLS ─────────────────────────────────────────────────────────────
+    const callOpenRouter = async (prompt, apiKey) => {
+      let lastError = null;
+      for (const model of OPENROUTER_MODELS) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${apiKey}`,
+                'Content-Type': 'application/json',
+                'HTTP-Referer': window.location.origin || 'http://localhost',
+                'X-Title': 'ProfileScanner',
+              },
+              body: JSON.stringify({
+                model, temperature: 0.3, top_p: 0.95, max_tokens: 8192,
+                messages: [{ role: 'user', content: prompt }]
+              })
+            });
+            if (!res.ok) {
+              const bodyText = await res.text();
+              const retryMs = parseRetryDelayMs(res.headers.get('retry-after'), bodyText);
+              const error = new Error(`OpenRouter ${model} error ${res.status}`);
+              error.status = res.status; error.retryMs = retryMs;
+              throw error;
+            }
+            const data = await res.json();
+            return data.choices?.[0]?.message?.content || '';
+          } catch (e) {
+            lastError = e;
+            if (!isTransientStatus(e.status)) break;
+            const delay = Number.isFinite(e.retryMs) ? e.retryMs : 0;
+            await sleep(Math.min(Math.max(delay, 1200 * Math.pow(2, attempt)), 8000));
+          }
+        }
+      }
+      throw new Error('All OpenRouter models are temporarily unavailable. Please try again later.');
+    };
+
+    const parseLLMJSON = (raw) => {
+      try {
+        const cleaned = raw.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+        return JSON.parse(cleaned);
+      } catch {
+        const match = raw.match(/\{[\s\S]*\}/);
+        if (match) { try { return JSON.parse(match[0]); } catch { } }
+        return null;
+      }
+    };
+
+    // ─── PROMPTS ──────────────────────────────────────────────────────────────────
+    const buildIdentityPrompt = (name, rawResults, mode) => `
+You are an elite intelligence analyst performing identity disambiguation.
+TASK: Analyze these search results about "${name}" and identify distinct individuals (or companies if mode=company).
+MODE: ${mode}
+
+SEARCH RESULTS:
+${rawResults.slice(0, 15).map((r, i) => `[${i + 1}] Title: ${r.title || ''}\nURL: ${r.url || ''}\nContent: ${r.content?.slice(0, 400) || ''}`).join('\n\n')}
+
+Return ONLY valid JSON (no markdown, no prose):
+{
+  "candidates": [
+    {
+      "id": "candidate_1",
+      "name": "${name}",
+      "role": "Current title or 'Unknown'",
+      "company": "Current employer or 'Unknown'",
+      "location": "City, Country or 'Unknown'",
+      "confidence": 85,
+      "summary": "2-3 precise sentences identifying who this person is, their most notable work, and why they are significant.",
+      "primary_source": "Most authoritative URL found",
+      "distinguishing_factors": ["Unique factor 1", "Unique factor 2", "Unique factor 3"],
+      "evidence_count": 4,
+      "photo_hint": "Brief description of their appearance/visual identity if mentioned"
+    }
+  ]
+}
+Rules:
+- Only real, distinct individuals (or companies if mode=company)
+- Confidence 0-100 based on evidence quality and quantity
+- Sort by confidence descending
+- Max 5 candidates
+- Be specific and factual — no vague descriptions
+`;
+
+    const buildProfilePrompt = (name, candidate, allResults, mode) => {
+      const sources = allResults.slice(0, 25).map((r, i) =>
+        `[Source ${i + 1}] ${r.title || 'Untitled'}\nURL: ${r.url || ''}\nContent: ${r.content?.slice(0, 600) || ''}`
+      ).join('\n\n---\n\n');
+
+      return `
+You are a world-class intelligence analyst and relationship strategist. Create an elite, comprehensive intelligence profile.
+SUBJECT: ${name}${candidate ? ` (${candidate.role} at ${candidate.company})` : ''}
+MODE: ${mode === 'company' ? 'Company Intelligence Report' : 'Person Intelligence Report'}
+ANALYSIS DATE: ${formatDate()}
+EVIDENCE (${allResults.length} deduplicated sources):
+${sources}
+
+Return ONLY valid JSON (no markdown, no prose, no explanations):
+{
+  "identity_confidence": {
+    "score": 82,
+    "level": "HIGH",
+    "reason": "Specific reason explaining confidence level based on evidence quality",
+    "source_count": 8,
+    "last_updated": "${formatDate()}",
+    "verification_status": "Verified via multiple independent sources"
+  },
+  "summary": "3-4 sentence executive summary covering who this person is, their significance, current focus, and key career achievement.",
+  "quick_stats": {
+    "years_experience": "~12 years",
+    "companies_count": 4,
+    "education_level": "MBA, Stanford",
+    "location": "San Francisco, CA",
+    "network_size": "Large (500+ LinkedIn connections estimated)",
+    "influence_score": 72
+  },
+  "meeting_brief": {
+    "headline": "One punchy, specific briefing statement for meeting prep",
+    "context_sentence": "One sentence on why this meeting/connection matters",
+    "key_points": [
+      "Specific key point 1 about their expertise/interests",
+      "Specific key point 2 about their recent work/achievements",
+      "Specific key point 3 about their communication style",
+      "Specific key point 4 about their current priorities"
+    ],
+    "agenda_suggestions": [
+      "Specific agenda topic 1 with rationale",
+      "Specific agenda topic 2 with rationale",
+      "Specific agenda topic 3 with rationale"
+    ],
+    "things_to_avoid": [
+      "Specific thing to avoid 1 and why",
+      "Specific thing to avoid 2 and why"
+    ],
+    "best_approach": "Specific 2-3 sentence recommendation on how to engage with this person effectively.",
+    "ideal_meeting_format": "e.g., 'Coffee chat or virtual 30-min intro call'",
+    "opening_line": "Example excellent opening line for first interaction"
+  },
+  "relationship_intelligence": {
+    "mutual_industries": ["Industry 1", "Industry 2"],
+    "overlapping_expertise": ["Technical area 1", "Business area 2"],
+    "shared_communities": ["Community or org 1"],
+    "conference_overlap": ["Event name 1", "Event name 2"],
+    "topic_overlap": ["Topic 1", "Topic 2", "Topic 3"],
+    "conversation_bridges": [
+      "Specific conversation bridge 1 — why it works",
+      "Specific conversation bridge 2 — why it works",
+      "Specific conversation bridge 3 — why it works"
+    ],
+    "networking_relevance": "Specific 2-sentence explanation of strategic value of connecting with this person",
+    "warm_intro_path": "How one might get a warm introduction to this person",
+    "graph_nodes": [
+      {"id":"subject","label":"${name}","type":"person","size":1.0,"color":"accent"},
+      {"id":"comp1","label":"Company Name","type":"company","size":0.75,"color":"blue"},
+      {"id":"ind1","label":"Industry","type":"industry","size":0.6,"color":"purple"},
+      {"id":"sk1","label":"Key Skill","type":"skill","size":0.5,"color":"green"},
+      {"id":"sk2","label":"Another Skill","type":"skill","size":0.45,"color":"green"},
+      {"id":"ev1","label":"Key Event","type":"event","size":0.5,"color":"amber"}
+    ],
+    "graph_edges": [
+      {"from":"subject","to":"comp1","label":"works at"},
+      {"from":"subject","to":"ind1","label":"operates in"},
+      {"from":"subject","to":"sk1","label":"expert in"},
+      {"from":"subject","to":"sk2","label":"skilled in"},
+      {"from":"subject","to":"ev1","label":"attended"}
+    ]
+  },
+  "timeline": [
+    {
+      "year": "2023",
+      "event": "Specific career or life event description",
+      "type": "career",
+      "organization": "Organization name",
+      "role": "Role title during this period",
+      "significance": "Why this event matters strategically",
+      "source": "URL of source",
+      "impact": "Measurable impact if known (e.g., '2x revenue growth')"
+    }
+  ],
+  "communication_style": {
+    "overall_tone": "Professional description of their overall tone (e.g., 'Direct, data-driven, intellectually curious')",
+    "writing_style": "Description based on observable signals from their public writing",
+    "speaking_pattern": "Description if public speaking data exists, otherwise 'Insufficient data'",
+    "social_media_presence": "Description of platform activity, frequency, topics, engagement",
+    "likely_preferences": [
+      "Preference 1 (evidence-based)",
+      "Preference 2 (evidence-based)"
+    ],
+    "engagement_signals": [
+      "Observable signal 1 from public behavior",
+      "Observable signal 2 from public behavior"
+    ],
+    "response_style": "How they likely respond to outreach (inferred)",
+    "optimal_outreach_channel": "Best channel to reach them (LinkedIn DM, Email, Twitter, etc.)",
+    "best_time_to_reach": "Inferred best time/context for outreach",
+    "confidence_note": "Note that communication style is inferred from publicly observable behavior only",
+    "evidence_basis": ["Observable evidence 1", "Observable evidence 2"]
+  },
+  "sections": {
+    "professional_background": {
+      "current_role": "Exact current title",
+      "current_company": "Current employer",
+      "years_experience": "~X years (estimated)",
+      "career_trajectory": "Concise description of career arc and progression pattern",
+      "previous_roles": [
+        {"title":"Role title","company":"Company","period":"2020–2023","highlights":["Key achievement"],"source":"URL"}
+      ],
+      "industries": ["Industry 1", "Industry 2"],
+      "specializations": ["Specialization 1", "Specialization 2"],
+      "notable_achievements": [
+        "Specific, quantified achievement 1",
+        "Specific, quantified achievement 2",
+        "Notable achievement 3"
+      ],
+      "education": [
+        {"degree":"Degree type","institution":"University","year":"2012","field":"Field","honors":"cum laude or empty"}
+      ],
+      "technologies": ["Tech/tool 1", "Tech/tool 2"],
+      "companies_associated": ["Company 1", "Company 2"],
+      "board_memberships": ["Board 1 or empty"],
+      "certifications": ["Cert 1 or empty"]
+    },
+    "public_presence": {
+      "online_profiles": [
+        {"platform":"LinkedIn","url":"URL if found","active":true,"followers":"est. 5,000+","last_active":"2024"}
+      ],
+      "publications": ["Publication with date if known"],
+      "speaking_engagements": ["Event name, year, topic"],
+      "media_appearances": ["Outlet, date, topic"],
+      "thought_leadership_topics": ["Topic 1", "Topic 2", "Topic 3"],
+      "recent_activity": ["Activity 1 with date", "Activity 2 with date"],
+      "content_themes": ["Theme 1 they frequently discuss", "Theme 2"]
+    },
+    "conversation_starters": [
+      {
+        "topic": "Specific topic name",
+        "rationale": "Why this topic resonates with them based on their background",
+        "question": "A well-crafted, specific question to ask them",
+        "expected_enthusiasm": "HIGH",
+        "evidence": "What in the data suggests this topic"
+      },
+      {
+        "topic": "Specific topic 2",
+        "rationale": "Evidence-based rationale",
+        "question": "Well-crafted question",
+        "expected_enthusiasm": "MEDIUM",
+        "evidence": "Supporting evidence"
+      },
+      {
+        "topic": "Specific topic 3",
+        "rationale": "Evidence-based rationale",
+        "question": "Well-crafted question",
+        "expected_enthusiasm": "HIGH",
+        "evidence": "Supporting evidence"
+      }
+    ]
+  },
+  "risk_flags": {
+    "found": false,
+    "flags": [],
+    "note": "No significant risk flags identified in public data"
+  },
+  "confidence_analysis": {
+    "overall_score": 78,
+    "breakdown": {
+      "identity": 85,
+      "career_history": 75,
+      "education": 60,
+      "achievements": 70,
+      "communication_style": 55,
+      "relationship_mapping": 65,
+      "public_presence": 72
+    },
+    "limitations": ["Specific limitation 1", "Specific limitation 2"],
+    "data_gaps": ["Missing data point 1", "Missing data point 2"],
+    "high_confidence_facts": ["Verified fact 1", "Verified fact 2", "Verified fact 3"],
+    "uncertain_claims": ["Uncertain claim 1 — reason for uncertainty"]
+  },
+  "source_analysis": {
+    "total_sources": 8,
+    "high_quality_sources": 4,
+    "source_diversity": "HIGH",
+    "primary_sources": [
+      {"url":"URL","title":"Title","domain":"domain.com","relevance":90,"type":"Professional Profile","date":"2024","verified":true}
+    ],
+    "data_freshness": "Most sources from 2023–2025",
+    "coverage_assessment": "Specific assessment of data completeness and reliability"
+  }
+}
+CRITICAL RULES:
+1. Only include facts directly supported by search evidence
+2. Use probabilistic language for inferences: "likely", "appears to", "suggests"
+3. NEVER fabricate specific facts, URLs, dates, or numbers
+4. If data is missing, use "Insufficient data" or []
+5. Be specific and actionable — generic filler is unacceptable
+6. Return ONLY the JSON object — no other text
+`;
+    };
+
+    // ─── SETTINGS MODAL ──────────────────────────────────────────────────────────
+    const SettingsModal = ({ onClose, onSave, initialKeys }) => {
+      const [orKey, setOrKey] = useState(initialKeys.openrouter || '');
+      const [tvKey, setTvKey] = useState(initialKeys.tavily || '');
+      const [showOr, setShowOr] = useState(false);
+      const [showTv, setShowTv] = useState(false);
+
+      return React.createElement('div', {
+        className: 'fixed inset-0 z-50 flex items-center justify-center p-4',
+        style: { background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(8px)' },
+        onClick: e => { if (e.target === e.currentTarget) onClose(); }
+      },
+        React.createElement('div', {
+          className: 'glass rounded-2xl p-8 w-full max-w-md',
+          style: { border: '1px solid var(--border2)', boxShadow: '0 24px 64px rgba(0,0,0,0.4)' }
+        },
+          React.createElement('div', { className: 'flex items-center justify-between mb-8' },
+            React.createElement('div', null,
+              React.createElement('h2', { style: { fontFamily: 'Syne,sans-serif', fontWeight: 800, fontSize: '1.3rem', color: 'var(--text)' } }, '⚙️ API Configuration'),
+              React.createElement('p', { style: { color: 'var(--text3)', fontSize: '0.8rem', marginTop: 4 } }, 'Keys are stored locally in your browser')
+            ),
+            React.createElement('button', { onClick: onClose, style: { color: 'var(--text3)', padding: 8, cursor: 'pointer', background: 'none', border: 'none' } },
+              React.createElement(X, { size: 20 })
+            )
+          ),
+          // OpenRouter
+          React.createElement('div', { className: 'mb-6' },
+            React.createElement('label', { style: { display: 'block', fontWeight: 600, fontSize: '0.85rem', color: 'var(--text2)', marginBottom: 8, fontFamily: 'Syne,sans-serif' } },
+              'OpenRouter API Key'),
+            React.createElement('p', { style: { fontSize: '0.75rem', color: 'var(--text3)', marginBottom: 8 } },
+              'Required for AI analysis. Get a free key at openrouter.ai'),
+            React.createElement('div', { style: { position: 'relative' } },
+              React.createElement('input', {
+                type: showOr ? 'text' : 'password',
+                value: orKey, onChange: e => setOrKey(e.target.value),
+                placeholder: 'sk-or-v1-…',
+                style: { width: '100%', padding: '10px 40px 10px 14px', borderRadius: 10, fontSize: '0.85rem', fontFamily: 'JetBrains Mono,monospace' }
+              }),
+              React.createElement('button', {
+                onClick: () => setShowOr(!showOr),
+                style: { position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer' }
+              }, showOr ? React.createElement(EyeOff || Eye, { size: 15 }) : React.createElement(Eye, { size: 15 }))
+            )
+          ),
+          // Tavily
+          React.createElement('div', { className: 'mb-8' },
+            React.createElement('label', { style: { display: 'block', fontWeight: 600, fontSize: '0.85rem', color: 'var(--text2)', marginBottom: 8, fontFamily: 'Syne,sans-serif' } },
+              'Tavily Search API Key'),
+            React.createElement('p', { style: { fontSize: '0.75rem', color: 'var(--text3)', marginBottom: 8 } },
+              'Required for web search. Get a free key at tavily.com'),
+            React.createElement('div', { style: { position: 'relative' } },
+              React.createElement('input', {
+                type: showTv ? 'text' : 'password',
+                value: tvKey, onChange: e => setTvKey(e.target.value),
+                placeholder: 'tvly-…',
+                style: { width: '100%', padding: '10px 40px 10px 14px', borderRadius: 10, fontSize: '0.85rem', fontFamily: 'JetBrains Mono,monospace' }
+              }),
+              React.createElement('button', {
+                onClick: () => setShowTv(!showTv),
+                style: { position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer' }
+              }, showTv ? React.createElement(Eye, { size: 15 }) : React.createElement(Eye, { size: 15 }))
+            )
+          ),
+          React.createElement('div', { className: 'flex gap-3' },
+            React.createElement('button', {
+              onClick: onClose,
+              style: { flex: 1, padding: '10px', borderRadius: 10, background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text2)', cursor: 'pointer', fontWeight: 600 }
+            }, 'Cancel'),
+            React.createElement('button', {
+              onClick: () => { onSave({ openrouter: orKey, tavily: tvKey }); onClose(); },
+              className: 'btn-primary',
+              style: { flex: 1, padding: '10px', borderRadius: 10, cursor: 'pointer', fontWeight: 700, fontSize: '0.9rem' }
+            }, 'Save Keys')
+          )
+        )
+      );
+    };
+
+    // ─── SCAN OVERLAY ─────────────────────────────────────────────────────────────
+    const ScanOverlay = ({ messages, progress }) => {
+      return React.createElement('div', {
+        className: 'fixed inset-0 z-50 flex flex-col items-center justify-center',
+        style: { background: 'var(--overlay-bg)', backdropFilter: 'blur(24px)' }
+      },
+        // Grid pattern
+        React.createElement('div', {
+          className: 'absolute inset-0 grid-pattern',
+        }),
+        // Glow orbs
+        React.createElement('div', { className: 'orb', style: { width: 400, height: 400, background: 'radial-gradient(circle,rgba(14,165,233,0.15),transparent 70%)', top: '10%', left: '10%' } }),
+        React.createElement('div', { className: 'orb', style: { width: 300, height: 300, background: 'radial-gradient(circle,rgba(139,92,246,0.1),transparent 70%)', bottom: '15%', right: '15%' } }),
+
+        // Particles
+        ...PARTICLE_POSITIONS.map((p, i) =>
+          React.createElement('div', { key: i, className: 'scan-particle', style: { ...p, animationDelay: p.delay } })
+        ),
+
+        // Radar
+        React.createElement('div', { className: 'relative mb-10', style: { width: 220, height: 220, zIndex: 1 } },
+          // Rings
+          ...[1, 0.75, 0.55, 0.35].map((s, i) =>
+            React.createElement('div', {
+              key: i, className: 'absolute rounded-full', style: {
+                border: `1px solid rgba(14,165,233,${0.1 + i * 0.05})`,
+                width: `${s * 100}%`, height: `${s * 100}%`,
+                top: `${(1 - s) * 50}%`, left: `${(1 - s) * 50}%`
+              }
+            })
+          ),
+          // Pulse rings
+          ...[1, 0.7].map((s, i) =>
+            React.createElement('div', {
+              key: `p${i}`, className: 'absolute rounded-full radar-ring', style: {
+                animationDelay: `${i * 1.25}s`,
+                width: `${s * 100}%`, height: `${s * 100}%`,
+                top: `${(1 - s) * 50}%`, left: `${(1 - s) * 50}%`
+              }
+            })
+          ),
+          // Sweep
+          React.createElement('div', { className: 'absolute inset-0 radar-sweep', style: { opacity: 0.85 } }),
+          // Crosshair
+          React.createElement('div', { className: 'absolute inset-0 flex items-center justify-center' },
+            React.createElement('div', { style: { position: 'absolute', width: '100%', height: '1px', background: 'rgba(14,165,233,0.15)' } }),
+            React.createElement('div', { style: { position: 'absolute', width: '1px', height: '100%', background: 'rgba(14,165,233,0.15)' } })
+          ),
+          // Center
+          React.createElement('div', {
+            style: {
+              position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)',
+              width: 14, height: 14, borderRadius: '50%', background: 'var(--accent)',
+              boxShadow: '0 0 20px var(--accent),0 0 40px var(--accent-glow)'
+            }
+          }),
+          // Blips
+          React.createElement('div', { className: 'radar-blip', style: { position: 'absolute', top: '25%', left: '65%', width: 6, height: 6, borderRadius: '50%', background: 'var(--accent)', boxShadow: '0 0 8px var(--accent)' } }),
+          React.createElement('div', { className: 'radar-blip', style: { position: 'absolute', top: '68%', left: '30%', width: 4, height: 4, borderRadius: '50%', background: 'var(--accent)', boxShadow: '0 0 6px var(--accent)', animationDelay: '0.5s' } })
+        ),
+
+        // Progress
+        React.createElement('div', { style: { width: 320, marginBottom: 32, zIndex: 1 } },
+          React.createElement('div', { style: { width: '100%', height: 4, borderRadius: 9999, background: 'var(--border)', marginBottom: 10 } },
+            React.createElement('div', { className: 'progress-bar', style: { height: '100%', width: `${progress}%` } })
+          ),
+          React.createElement('div', { className: 'flex justify-between', style: { fontSize: 11, color: 'var(--text3)' } },
+            React.createElement('span', null, 'Intelligence gathering…'),
+            React.createElement('span', { style: { fontFamily: 'JetBrains Mono,monospace', color: 'var(--accent)' } }, `${Math.round(progress)}%`)
+          )
+        ),
+
+        // Messages
+        React.createElement('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, minHeight: 80, zIndex: 1 } },
+          messages.slice(-3).map((msg, i, arr) => {
+            const isLatest = i === arr.length - 1;
+            return React.createElement('div', {
+              key: msg.text + i,
+              style: {
+                display: 'flex', alignItems: 'center', gap: 10,
+                opacity: isLatest ? 1 : (i === arr.length - 2 ? 0.5 : 0.25),
+                fontSize: isLatest ? '1rem' : '0.82rem',
+                color: isLatest ? 'var(--accent)' : 'var(--text3)',
+                transition: 'all 0.3s ease',
+                animation: isLatest ? 'slideUp 0.4s ease' : 'none',
+              }
+            },
+              React.createElement('span', null, msg.icon),
+              React.createElement('span', { style: { fontFamily: 'Inter,sans-serif', fontWeight: isLatest ? 500 : 400 } }, msg.text)
+            );
+          })
+        ),
+
+        // Bottom indicator row
+        React.createElement('div', { style: { display: 'flex', gap: 24, marginTop: 40, zIndex: 1 } },
+          [Cpu, Database, Wifi, Activity].map((Icon, i) =>
+            React.createElement('div', {
+              key: i, style: {
+                display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
+                color: `rgba(14,165,233,${0.3 + i * 0.15})`,
+                animation: `float ${3 + i * 0.5}s ease-in-out infinite`,
+                animationDelay: `${i * 0.2}s`
+              }
+            },
+              React.createElement(Icon, { size: 16 }),
+              React.createElement('span', { style: { fontSize: 9, fontFamily: 'JetBrains Mono,monospace', color: 'var(--text3)' } }, ['CPU', 'DATA', 'NET', 'SYS'][i])
+            )
+          )
+        )
+      );
+    };
+
+    // ─── CANDIDATE SELECTOR ───────────────────────────────────────────────────────
+    const CandidateSelector = ({ candidates, onSelect }) => {
+      const [selected, setSelected] = useState(null);
+      return React.createElement('div', { className: 'fade-in' },
+        React.createElement('div', { style: { textAlign: 'center', marginBottom: 24 } },
+          React.createElement('div', {
+            style: {
+              display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 16px',
+              borderRadius: 9999, background: 'var(--badge-bg)', border: '1px solid var(--border2)',
+              color: 'var(--accent)', fontSize: '0.78rem', fontWeight: 600, marginBottom: 16,
+              fontFamily: 'Syne,sans-serif'
+            }
+          },
+            React.createElement(AlertCircle, { size: 13 }), 'Multiple matches found — please select'
+          ),
+          React.createElement('h3', { style: { fontFamily: 'Syne,sans-serif', fontWeight: 800, fontSize: '1.3rem', color: 'var(--text)', marginBottom: 6 } },
+            'Who did you mean?'),
+          React.createElement('p', { style: { color: 'var(--text3)', fontSize: '0.85rem' } }, 'Select the correct person to generate their full intelligence report')
+        ),
+        React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 560, margin: '0 auto' } },
+          candidates.map(c =>
+            React.createElement('div', {
+              key: c.id,
+              className: `candidate-card ${selected === c.id ? 'selected' : ''}`,
+              style: { padding: '16px 20px' },
+              onClick: () => setSelected(c.id)
+            },
+              React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 } },
+                React.createElement('div', { style: { flex: 1 } },
+                  React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 } },
+                    React.createElement('div', {
+                      style: {
+                        width: 36, height: 36, borderRadius: '50%',
+                        background: `linear-gradient(135deg,var(--accent),var(--accent2))`,
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        color: 'var(--bg)', fontWeight: 800, fontSize: '0.9rem', flexShrink: 0
+                      }
+                    }, c.name.charAt(0).toUpperCase()),
+                    React.createElement('div', null,
+                      React.createElement('div', { style: { fontWeight: 700, color: 'var(--text)', fontSize: '0.95rem', fontFamily: 'Syne,sans-serif' } }, c.name),
+                      React.createElement('div', { style: { color: 'var(--text3)', fontSize: '0.78rem' } }, `${c.role} · ${c.company}`)
+                    )
+                  ),
+                  React.createElement('p', { style: { color: 'var(--text2)', fontSize: '0.82rem', lineHeight: 1.6 } }, c.summary)
+                ),
+                React.createElement('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 } },
+                  React.createElement('span', {
+                    className: confidenceBadge(c.confidence).cls,
+                    style: { padding: '3px 10px', borderRadius: 9999, fontSize: '0.7rem', fontWeight: 700, fontFamily: 'Syne,sans-serif', whiteSpace: 'nowrap' }
+                  }, `${c.confidence}% match`),
+                  React.createElement('span', { style: { fontSize: '0.72rem', color: 'var(--text3)' } }, `${c.evidence_count} sources`)
+                )
+              ),
+              c.distinguishing_factors && React.createElement('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 } },
+                c.distinguishing_factors.slice(0, 3).map((f, i) =>
+                  React.createElement('span', {
+                    key: i, style: {
+                      padding: '3px 10px', borderRadius: 9999,
+                      background: 'var(--surface)', border: '1px solid var(--border)',
+                      color: 'var(--text3)', fontSize: '0.7rem'
+                    }
+                  }, f)
+                )
+              )
+            )
+          ),
+          React.createElement('button', {
+            disabled: !selected,
+            className: 'btn-primary',
+            style: { padding: '14px', borderRadius: 14, marginTop: 8, fontSize: '0.95rem', cursor: selected ? 'pointer' : 'not-allowed' },
+            onClick: () => { if (selected) onSelect(candidates.find(c => c.id === selected)); }
+          },
+            React.createElement('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 } },
+              React.createElement(Zap, { size: 16 }), 'Generate Full Intelligence Report'
+            )
+          )
+        )
+      );
+    };
+
+    // ─── RELATIONSHIP GRAPH ───────────────────────────────────────────────────────
+    const RelationshipGraph = ({ nodes = [], edges = [] }) => {
+      const svgRef = useRef(null);
+      const [hoveredNode, setHoveredNode] = useState(null);
+      const [dims, setDims] = useState({ w: 600, h: 380 });
+
+      useEffect(() => {
+        const update = () => {
+          if (svgRef.current) {
+            const rect = svgRef.current.getBoundingClientRect();
+            setDims({ w: rect.width || 600, h: 380 });
+          }
+        };
+        update();
+        window.addEventListener('resize', update);
+        return () => window.removeEventListener('resize', update);
+      }, []);
+
+      if (!nodes.length) return React.createElement('div', { style: { textAlign: 'center', padding: 48, color: 'var(--text3)', fontSize: '0.9rem' } },
+        React.createElement(Network, { size: 36, style: { margin: '0 auto 12px', opacity: 0.3 } }),
+        React.createElement('p', null, 'No relationship graph data available')
+      );
+
+      // Layout nodes in orbit
+      const layoutNodes = useMemo(() => {
+        const cx = dims.w / 2, cy = dims.h / 2;
+        const subject = nodes.find(n => n.id === 'subject') || nodes[0];
+        const others = nodes.filter(n => n.id !== 'subject');
+        const radii = [0, 110, 180];
+        const groups = [
+          others.filter(n => n.size >= 0.65),
+          others.filter(n => n.size < 0.65)
+        ];
+        const layout = [{ ...subject, x: cx, y: cy }];
+        groups.forEach((grp, gi) => {
+          const r = radii[gi + 1];
+          grp.forEach((n, i) => {
+            const angle = (2 * Math.PI * i / grp.length) - Math.PI / 2;
+            layout.push({ ...n, x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) });
+          });
+        });
+        return layout;
+      }, [nodes, dims]);
+
+      const getPos = (id) => layoutNodes.find(n => n.id === id) || layoutNodes[0];
+
+      const nodeColors = {
+        person: 'var(--accent)', company: '#3b82f6', industry: 'var(--purple)',
+        skill: 'var(--green)', event: 'var(--amber)', default: 'var(--text3)'
+      };
+
+      return React.createElement('div', { style: { position: 'relative', width: '100%', overflow: 'hidden' } },
+        React.createElement('svg', {
+          ref: svgRef,
+          style: { width: '100%', height: 380, display: 'block' },
+          viewBox: `0 0 ${dims.w} ${dims.h}`
+        },
+          // Edges
+          ...(edges || []).map((e, i) => {
+            const from = getPos(e.from), to = getPos(e.to);
+            if (!from || !to) return null;
+            const mx = (from.x + to.x) / 2, my = (from.y + to.y) / 2;
+            return React.createElement('g', { key: `e${i}` },
+              React.createElement('line', { x1: from.x, y1: from.y, x2: to.x, y2: to.y, className: 'graph-link' }),
+              React.createElement('text', {
+                x: mx, y: my - 6, textAnchor: 'middle',
+                style: { fontSize: 9, fill: 'var(--text3)', fontFamily: 'JetBrains Mono,monospace' }
+              }, e.label || '')
+            );
+          }).filter(Boolean),
+          // Nodes
+          ...layoutNodes.map((n, i) => {
+            const isSubject = n.id === 'subject';
+            const r = isSubject ? 36 : Math.max(24, (n.size || 0.5) * 34);
+            const color = nodeColors[n.type] || nodeColors.default;
+            const isHovered = hoveredNode === n.id;
+            return React.createElement('g', {
+              key: n.id,
+              className: 'graph-node',
+              style: { animationDelay: `${i * 0.15}s` },
+              onMouseEnter: () => setHoveredNode(n.id),
+              onMouseLeave: () => setHoveredNode(null),
+              transform: `translate(${n.x},${n.y})`
+            },
+              React.createElement('circle', {
+                r: isHovered ? r + 4 : r,
+                fill: isSubject ? `url(#grad-subject)` : 'none',
+                stroke: color,
+                strokeWidth: isSubject ? 0 : (isHovered ? 2.5 : 1.5),
+                style: {
+                  filter: `drop-shadow(0 0 ${isHovered ? 16 : 8}px ${color})`,
+                  transition: 'all 0.2s ease',
+                  fill: isSubject ? undefined : (isHovered ? `${color}22` : `${color}11`)
+                }
+              }),
+              React.createElement('text', {
+                textAnchor: 'middle',
+                dominantBaseline: 'central',
+                style: {
+                  fill: isSubject ? 'var(--bg)' : color,
+                  fontSize: isSubject ? 11 : 9,
+                  fontWeight: isSubject ? 700 : 600,
+                  fontFamily: 'Syne,sans-serif',
+                  pointerEvents: 'none'
+                }
+              }, n.label?.length > 14 ? n.label.slice(0, 12) + '…' : n.label || n.id)
+            );
+          }),
+          // Gradient def
+          React.createElement('defs', null,
+            React.createElement('radialGradient', { id: 'grad-subject', cx: '50%', cy: '50%', r: '50%' },
+              React.createElement('stop', { offset: '0%', stopColor: 'var(--accent)' }),
+              React.createElement('stop', { offset: '100%', stopColor: 'var(--accent2)' })
+            )
+          )
+        ),
+        // Legend
+        React.createElement('div', { style: { display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center', marginTop: 12 } },
+          Object.entries(nodeColors).filter(([k]) => k !== 'default').map(([type, color]) =>
+            React.createElement('div', { key: type, style: { display: 'flex', alignItems: 'center', gap: 5 } },
+              React.createElement('div', { style: { width: 8, height: 8, borderRadius: '50%', background: color } }),
+              React.createElement('span', { style: { fontSize: '0.7rem', color: 'var(--text3)', textTransform: 'capitalize' } }, type)
+            )
+          )
+        )
+      );
+    };
+
+    // ─── SCORE RING ───────────────────────────────────────────────────────────────
+    const ScoreRing = ({ score, size = 80, strokeWidth = 6 }) => {
+      const r = (size - strokeWidth * 2) / 2;
+      const circ = 2 * Math.PI * r;
+      const offset = circ - (circ * score / 100);
+      const color = getConfColor(score);
+      return React.createElement('svg', { width: size, height: size, viewBox: `0 0 ${size} ${size}`, className: 'score-ring' },
+        React.createElement('circle', { className: 'score-ring-track', cx: size / 2, cy: size / 2, r, strokeWidth }),
+        React.createElement('circle', {
+          className: 'score-ring-fill', cx: size / 2, cy: size / 2, r, strokeWidth,
+          strokeDasharray: circ, strokeDashoffset: offset, stroke: color
+        }),
+        React.createElement('text', {
+          x: size / 2, y: size / 2, textAnchor: 'middle', dominantBaseline: 'central',
+          style: { fill: color, fontSize: size * 0.22, fontWeight: 700, fontFamily: 'Syne,sans-serif', transform: `rotate(90deg)`, transformOrigin: `${size / 2}px ${size / 2}px` }
+        }, `${score}`)
+      );
+    };
+
+    // ─── CONFIDENCE BREAKDOWN ─────────────────────────────────────────────────────
+    const ConfidenceBreakdown = ({ breakdown }) => {
+      return React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
+        Object.entries(breakdown || {}).map(([key, val]) => {
+          const label = key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+          const color = getConfColor(val);
+          return React.createElement('div', { key },
+            React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: 6 } },
+              React.createElement('span', { style: { fontSize: '0.8rem', color: 'var(--text2)', fontWeight: 500 } }, label),
+              React.createElement('span', { style: { fontSize: '0.8rem', fontWeight: 700, color, fontFamily: 'JetBrains Mono,monospace' } }, `${val}%`)
+            ),
+            React.createElement('div', { className: 'conf-bar' },
+              React.createElement('div', { className: 'conf-bar-fill', style: { width: `${val}%`, background: `linear-gradient(90deg,${color}88,${color})` } })
+            )
+          );
+        })
+      );
+    };
+
+    // ─── TIMELINE ─────────────────────────────────────────────────────────────────
+    const Timeline = ({ events }) => {
+      if (!events?.length) return React.createElement('div', { style: { textAlign: 'center', padding: 40, color: 'var(--text3)' } },
+        React.createElement(Clock, { size: 32, style: { margin: '0 auto 12px', opacity: 0.3 } }),
+        'No timeline data available'
+      );
+
+      const sorted = [...events].sort((a, b) => parseInt(b.year || 0) - parseInt(a.year || 0));
+      const typeColors = { career: 'var(--accent)', education: 'var(--purple)', achievement: 'var(--green)', founding: 'var(--amber)' };
+
+      return React.createElement('div', { style: { position: 'relative', paddingLeft: 24 } },
+        React.createElement('div', { className: 'timeline-line absolute', style: { left: 0, top: 0, bottom: 0, width: 1 } }),
+        sorted.map((ev, i) => {
+          const color = typeColors[ev.type] || 'var(--text3)';
+          return React.createElement('div', { key: i, style: { position: 'relative', marginBottom: 28, paddingLeft: 24 } },
+            React.createElement('div', { className: 'timeline-dot absolute', style: { left: -6, top: 4, background: color, width: 12, height: 12 } }),
+            React.createElement('div', {
+              style: {
+                background: 'var(--glass-bg)', border: '1px solid var(--border)',
+                borderRadius: 12, padding: '14px 18px',
+                transition: 'all 0.2s'
+              }
+            },
+              React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, marginBottom: 6 } },
+                React.createElement('div', null,
+                  React.createElement('span', {
+                    style: {
+                      background: `${color}22`, color, border: `1px solid ${color}44`,
+                      padding: '2px 8px', borderRadius: 9999, fontSize: '0.7rem', fontWeight: 700,
+                      fontFamily: 'JetBrains Mono,monospace', marginRight: 8
+                    }
+                  }, ev.year || '?'),
+                  React.createElement('span', {
+                    style: {
+                      padding: '2px 8px', borderRadius: 9999, fontSize: '0.68rem',
+                      background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text3)',
+                      textTransform: 'capitalize'
+                    }
+                  }, ev.type || 'event')
+                ),
+                ev.source && React.createElement('a', { href: ev.source, target: '_blank', rel: 'noopener noreferrer', style: { color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: 4 } },
+                  React.createElement(ExternalLink, { size: 12 })
+                )
+              ),
+              React.createElement('div', { style: { fontWeight: 600, color: 'var(--text)', fontSize: '0.9rem', marginBottom: 4 } }, ev.event),
+              ev.organization && React.createElement('div', { style: { color: 'var(--text3)', fontSize: '0.8rem', marginBottom: ev.significance ? 6 : 0 } }, `🏢 ${ev.organization}${ev.role ? ` · ${ev.role}` : ''}`),
+              ev.significance && React.createElement('div', { style: { color: 'var(--text2)', fontSize: '0.8rem', fontStyle: 'italic', lineHeight: 1.5 } }, ev.significance),
+              ev.impact && React.createElement('div', {
+                style: {
+                  display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 6,
+                  padding: '2px 8px', borderRadius: 9999, background: 'var(--green)22',
+                  color: 'var(--green)', fontSize: '0.7rem', border: '1px solid var(--green)44'
+                }
+              },
+                React.createElement(TrendingUp, { size: 10 }), ev.impact
+              )
+            )
+          );
+        })
+      );
+    };
+
+    // ─── SOURCE EVIDENCE ──────────────────────────────────────────────────────────
+    const SourceEvidence = ({ sources }) => {
+      const [expanded, setExpanded] = useState(null);
+      if (!sources?.length) return React.createElement('div', { style: { textAlign: 'center', padding: 40, color: 'var(--text3)' } },
+        React.createElement(Shield, { size: 32, style: { margin: '0 auto 12px', opacity: 0.3 } }),
+        'No source data available'
+      );
+      return React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
+        sources.map((s, i) =>
+          React.createElement('div', {
+            key: i, style: {
+              background: 'var(--glass-bg)', border: '1px solid var(--border)',
+              borderRadius: 12, overflow: 'hidden', transition: 'all 0.2s'
+            }
+          },
+            React.createElement('div', {
+              style: { padding: '12px 16px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12 },
+              onClick: () => setExpanded(expanded === i ? null : i)
+            },
+              React.createElement('div', {
+                style: {
+                  width: 8, height: 8, borderRadius: '50%', flexShrink: 0,
+                  background: s.verified ? 'var(--green)' : 'var(--amber)'
+                }
+              }),
+              React.createElement('div', { style: { flex: 1, minWidth: 0 } },
+                React.createElement('div', { style: { fontWeight: 600, fontSize: '0.85rem', color: 'var(--text)', marginBottom: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, s.title || 'Untitled'),
+                React.createElement('div', { style: { display: 'flex', gap: 10, alignItems: 'center' } },
+                  React.createElement('span', { style: { fontSize: '0.72rem', color: 'var(--accent)', fontFamily: 'JetBrains Mono,monospace' } }, s.domain || new URL(s.url || 'http://x').hostname),
+                  s.type && React.createElement('span', { style: { fontSize: '0.7rem', color: 'var(--text3)' } }, s.type),
+                  s.date && React.createElement('span', { style: { fontSize: '0.7rem', color: 'var(--text3)' } }, s.date)
+                )
+              ),
+              React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
+                React.createElement('div', {
+                  style: {
+                    background: `rgba(14,165,233,${(s.relevance || 50) / 100 * 0.3})`,
+                    color: 'var(--accent)', padding: '2px 8px', borderRadius: 9999, fontSize: '0.7rem', fontWeight: 700,
+                    fontFamily: 'JetBrains Mono,monospace'
+                  }
+                }, `${s.relevance || '?'}%`),
+                React.createElement(expanded === i ? ChevronUp : ChevronDown, { size: 14, style: { color: 'var(--text3)', flexShrink: 0 } })
+              )
+            ),
+            React.createElement('div', { className: `evidence-expand ${expanded === i ? 'open' : ''}` },
+              React.createElement('div', { style: { padding: '0 16px 14px', display: 'flex', gap: 10, alignItems: 'center', borderTop: '1px solid var(--border)' } },
+                React.createElement('a', {
+                  href: s.url, target: '_blank', rel: 'noopener noreferrer',
+                  style: { color: 'var(--accent)', fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: 6, marginTop: 10, textDecoration: 'none' }
+                },
+                  React.createElement(ExternalLink, { size: 12 }), 'Open source'
+                ),
+                React.createElement('button', {
+                  onClick: () => copyToClipboard(s.url),
+                  style: { color: 'var(--text3)', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.78rem', marginTop: 10 }
+                },
+                  React.createElement(Copy, { size: 11 }), 'Copy URL'
+                )
+              )
+            )
+          )
+        )
+      );
+    };
+
+    // ─── MAIN PROFILE VIEW ────────────────────────────────────────────────────────
+    const ProfileView = ({ profile, name, mode, onReset, rawSources }) => {
+      const [tab, setTab] = useState('overview');
+      const [convOpen, setConvOpen] = useState(null);
+      const p = profile;
+
+      const handleExportPDF = useCallback(async () => {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const W = doc.internal.pageSize.getWidth();
+        let y = 20;
+        const addText = (text, x, size = 10, style = 'normal', color = [15, 23, 42]) => {
+          doc.setFont('helvetica', style);
+          doc.setFontSize(size);
+          doc.setTextColor(...color);
+          doc.text(String(text || ''), x, y);
+        };
+        const nl = (h = 6) => { y += h; };
+
+        doc.setFillColor(8, 12, 20);
+        doc.rect(0, 0, W, 30, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(18);
+        doc.setTextColor(0, 212, 255);
+        doc.text('ProfileScanner', 14, 14);
+        doc.setFontSize(9);
+        doc.setTextColor(100, 116, 139);
+        doc.text(`Intelligence Report · ${formatDate()}`, 14, 22);
+        doc.setFontSize(10);
+        doc.setTextColor(200, 210, 220);
+        doc.text(`Subject: ${name}`, W / 2, 14, { align: 'center' });
+        if (p.identity_confidence) {
+          doc.text(`Confidence: ${p.identity_confidence.score}% ${p.identity_confidence.level}`, W / 2, 22, { align: 'center' });
+        }
+        y = 42;
+
+        addText('EXECUTIVE SUMMARY', 14, 11, 'bold', [14, 165, 233]);
+        nl(5);
+        if (p.summary) {
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(50, 65, 80);
+          const lines = doc.splitTextToSize(p.summary, W - 28);
+          doc.text(lines, 14, y); y += lines.length * 5;
+        }
+        nl(6);
+
+        if (p.meeting_brief) {
+          addText('MEETING BRIEF', 14, 11, 'bold', [14, 165, 233]); nl(5);
+          addText(p.meeting_brief.headline || '', 14, 10, 'bold'); nl(5);
+          (p.meeting_brief.key_points || []).forEach(pt => {
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(50, 65, 80);
+            const ls = doc.splitTextToSize(`• ${pt}`, W - 28); doc.text(ls, 14, y); y += ls.length * 4.5;
+          });
+          nl(4);
+        }
+
+        if (p.sections?.professional_background) {
+          const bg = p.sections.professional_background;
+          if (y > 250) { doc.addPage(); y = 20; }
+          addText('PROFESSIONAL BACKGROUND', 14, 11, 'bold', [14, 165, 233]); nl(5);
+          addText(`Current: ${bg.current_role || ''} at ${bg.current_company || ''}`, 14, 10, 'bold'); nl(5);
+          if (bg.career_trajectory) {
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(50, 65, 80);
+            const ls = doc.splitTextToSize(bg.career_trajectory, W - 28); doc.text(ls, 14, y); y += ls.length * 4.5;
+          }
+          nl(4);
+        }
+
+        if (p.confidence_analysis) {
+          if (y > 240) { doc.addPage(); y = 20; }
+          addText('CONFIDENCE ANALYSIS', 14, 11, 'bold', [14, 165, 233]); nl(5);
+          addText(`Overall: ${p.confidence_analysis.overall_score}%`, 14, 10); nl(5);
+          (p.confidence_analysis.high_confidence_facts || []).slice(0, 4).forEach(f => {
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(50, 65, 80);
+            const ls = doc.splitTextToSize(`✓ ${f}`, W - 28); doc.text(ls, 14, y); y += ls.length * 4.5;
+          });
+        }
+
+        doc.setFont('helvetica', 'italic'); doc.setFontSize(7); doc.setTextColor(120, 130, 140);
+        doc.text('Generated by ProfileScanner · AI Relationship Intelligence · Public data only', W / 2, doc.internal.pageSize.getHeight() - 8, { align: 'center' });
+        doc.save(`ProfileScanner_${name.replace(/\s+/g, '_')}_${formatDate()}.pdf`);
+      }, [p, name]);
+
+      const badge = confidenceBadge(p.identity_confidence?.score || 50);
+
+      return React.createElement('div', { className: 'fade-in', style: { width: '100%', maxWidth: 900, margin: '0 auto' } },
+        // Header card
+        React.createElement('div', {
+          style: {
+            background: 'var(--glass-bg)', border: '1px solid var(--border)',
+            borderRadius: 20, padding: '24px 28px', marginBottom: 20,
+            boxShadow: 'var(--card-shadow)'
+          }
+        },
+          React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' } },
+            React.createElement('div', { style: { display: 'flex', gap: 16, alignItems: 'flex-start' } },
+              React.createElement('div', {
+                style: {
+                  width: 60, height: 60, borderRadius: 16, flexShrink: 0,
+                  background: 'linear-gradient(135deg,var(--accent),var(--accent2))',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  color: 'var(--bg)', fontWeight: 800, fontSize: '1.4rem', fontFamily: 'Syne,sans-serif',
+                  boxShadow: '0 0 30px var(--accent-glow)'
+                }
+              }, name.charAt(0).toUpperCase()),
+              React.createElement('div', null,
+                React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 4 } },
+                  React.createElement('h1', { style: { fontFamily: 'Syne,sans-serif', fontWeight: 800, fontSize: '1.5rem', color: 'var(--text)' } }, name),
+                  React.createElement('span', {
+                    className: badge.cls,
+                    style: { padding: '3px 12px', borderRadius: 9999, fontSize: '0.72rem', fontWeight: 700, fontFamily: 'Syne,sans-serif' }
+                  }, `${badge.icon} ${badge.label} CONFIDENCE`)
+                ),
+                p.sections?.professional_background?.current_role && React.createElement('div', { style: { color: 'var(--text3)', fontSize: '0.85rem', marginBottom: 6 } },
+                  `${p.sections.professional_background.current_role} · ${p.sections.professional_background.current_company || ''}`
+                ),
+                p.quick_stats?.location && React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 4, color: 'var(--text3)', fontSize: '0.8rem' } },
+                  React.createElement(MapPin, { size: 12 }), p.quick_stats.location
+                )
+              )
+            ),
+            React.createElement('div', { style: { display: 'flex', gap: 8, flexShrink: 0, flexWrap: 'wrap' } },
+              React.createElement('button', {
+                onClick: handleExportPDF,
+                className: 'pdf-btn',
+                style: { display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 10, cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600 }
+              },
+                React.createElement(Download, { size: 13 }), 'PDF'
+              ),
+              React.createElement('button', {
+                onClick: onReset,
+                style: {
+                  display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 10,
+                  background: 'var(--surface)', border: '1px solid var(--border)',
+                  color: 'var(--text2)', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600
+                }
+              },
+                React.createElement(RefreshCw, { size: 13 }), 'New Scan'
+              )
+            )
+          ),
+
+          // Summary
+          p.summary && React.createElement('div', {
+            style: {
+              marginTop: 18, padding: '14px 18px', borderRadius: 12,
+              background: 'var(--badge-bg)', border: '1px solid var(--border2)'
+            }
+          },
+            React.createElement('p', { style: { color: 'var(--text2)', lineHeight: 1.7, fontSize: '0.88rem' } }, p.summary)
+          ),
+
+          // Quick stats
+          p.quick_stats && React.createElement('div', {
+            style: {
+              display: 'flex', gap: 20, flexWrap: 'wrap', marginTop: 16, paddingTop: 16,
+              borderTop: '1px solid var(--border)'
+            }
+          },
+            Object.entries({
+              '💼 Experience': p.quick_stats.years_experience,
+              '🎓 Education': p.quick_stats.education_level,
+              '🌍 Location': p.quick_stats.location,
+            }).filter(([, v]) => v && v !== 'Unknown' && v !== 'Insufficient data').map(([label, val]) =>
+              React.createElement('div', { key: label, style: { display: 'flex', flexDirection: 'column', gap: 2 } },
+                React.createElement('span', { style: { fontSize: '0.7rem', color: 'var(--text3)', fontWeight: 500 } }, label),
+                React.createElement('span', { style: { fontSize: '0.82rem', color: 'var(--text)', fontWeight: 600 } }, val)
+              )
+            )
+          )
+        ),
+
+        // Tabs
+        React.createElement('div', {
+          style: {
+            display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 2, marginBottom: 20
+          }
+        },
+          NAV_TABS.map(t =>
+            React.createElement('button', {
+              key: t.id, className: `section-tab ${tab === t.id ? 'active' : ''}`,
+              onClick: () => setTab(t.id)
+            },
+              React.createElement('span', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
+                React.createElement(t.icon, { size: 12 }), t.label
+              )
+            )
+          )
+        ),
+
+        // Tab content
+        React.createElement('div', { className: 'fade-in', key: tab },
+
+          // OVERVIEW TAB
+          tab === 'overview' && React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 16 } },
+            // Meeting brief
+            p.meeting_brief && React.createElement('div', { className: 'section-card', style: { padding: '20px 24px' } },
+              React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 } },
+                React.createElement('div', { style: { width: 32, height: 32, borderRadius: 8, background: 'rgba(14,165,233,0.15)', border: '1px solid var(--border2)', display: 'flex', alignItems: 'center', justifyContent: 'center' } },
+                  React.createElement(Target, { size: 15, style: { color: 'var(--accent)' } })),
+                React.createElement('h3', { style: { fontFamily: 'Syne,sans-serif', fontWeight: 800, fontSize: '1rem', color: 'var(--text)' } }, 'Meeting Brief')
+              ),
+              React.createElement('div', {
+                style: {
+                  padding: '12px 16px', background: 'var(--badge-bg)', border: '1px solid var(--border2)',
+                  borderRadius: 10, marginBottom: 16, fontWeight: 600, color: 'var(--text)', fontSize: '0.9rem', lineHeight: 1.5
+                }
+              }, p.meeting_brief.headline),
+              p.meeting_brief.context_sentence && React.createElement('p', { style: { color: 'var(--text3)', fontSize: '0.82rem', marginBottom: 16, fontStyle: 'italic' } }, p.meeting_brief.context_sentence),
+              React.createElement('div', { style: { display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))' } },
+                React.createElement('div', null,
+                  React.createElement('div', { style: { fontWeight: 700, fontSize: '0.78rem', color: 'var(--accent)', marginBottom: 8, fontFamily: 'Syne,sans-serif', textTransform: 'uppercase', letterSpacing: '0.05em' } }, '📌 Key Points'),
+                  React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+                    (p.meeting_brief.key_points || []).map((pt, i) =>
+                      React.createElement('div', { key: i, style: { display: 'flex', gap: 8, alignItems: 'flex-start' } },
+                        React.createElement('div', { style: { width: 18, height: 18, borderRadius: 5, background: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1 } },
+                          React.createElement('span', { style: { fontSize: 9, color: 'var(--bg)', fontWeight: 700 } }, i + 1)),
+                        React.createElement('span', { style: { color: 'var(--text2)', fontSize: '0.83rem', lineHeight: 1.5 } }, pt)
+                      )
+                    )
+                  )
+                ),
+                React.createElement('div', null,
+                  React.createElement('div', { style: { fontWeight: 700, fontSize: '0.78rem', color: 'var(--green)', marginBottom: 8, fontFamily: 'Syne,sans-serif', textTransform: 'uppercase', letterSpacing: '0.05em' } }, '✅ Agenda Suggestions'),
+                  React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+                    (p.meeting_brief.agenda_suggestions || []).map((s, i) =>
+                      React.createElement('div', { key: i, style: { display: 'flex', gap: 8, alignItems: 'flex-start' } },
+                        React.createElement(Check, { size: 13, style: { color: 'var(--green)', flexShrink: 0, marginTop: 2 } }),
+                        React.createElement('span', { style: { color: 'var(--text2)', fontSize: '0.83rem', lineHeight: 1.5 } }, s)
+                      )
+                    )
+                  )
+                )
+              ),
+              (p.meeting_brief.things_to_avoid || []).length > 0 && React.createElement('div', { style: { marginTop: 14, padding: '12px 16px', background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.2)', borderRadius: 10 } },
+                React.createElement('div', { style: { fontWeight: 700, fontSize: '0.78rem', color: 'var(--red)', marginBottom: 8, fontFamily: 'Syne,sans-serif', textTransform: 'uppercase', letterSpacing: '0.05em' } }, '⚠️ Things to Avoid'),
+                (p.meeting_brief.things_to_avoid || []).map((t, i) =>
+                  React.createElement('div', { key: i, style: { color: 'var(--text2)', fontSize: '0.83rem', lineHeight: 1.5, marginBottom: 4 } }, `• ${t}`)
+                )
+              ),
+              p.meeting_brief.best_approach && React.createElement('div', { style: { marginTop: 14, padding: '12px 16px', background: 'rgba(16,185,129,0.06)', border: '1px solid rgba(16,185,129,0.2)', borderRadius: 10 } },
+                React.createElement('div', { style: { fontWeight: 700, fontSize: '0.78rem', color: 'var(--green)', marginBottom: 6, fontFamily: 'Syne,sans-serif', textTransform: 'uppercase', letterSpacing: '0.05em' } }, '💡 Best Approach'),
+                React.createElement('p', { style: { color: 'var(--text2)', fontSize: '0.85rem', lineHeight: 1.6 } }, p.meeting_brief.best_approach)
+              ),
+              p.meeting_brief.opening_line && React.createElement('div', { style: { marginTop: 14, display: 'flex', gap: 8, alignItems: 'center' } },
+                React.createElement('div', { style: { fontWeight: 600, fontSize: '0.78rem', color: 'var(--text3)', whiteSpace: 'nowrap' } }, '🗣 Opening line:'),
+                React.createElement('div', {
+                  style: {
+                    flex: 1, padding: '8px 14px', background: 'var(--surface)', border: '1px dashed var(--border2)',
+                    borderRadius: 8, color: 'var(--text2)', fontSize: '0.82rem', fontStyle: 'italic'
+                  }
+                }, `"${p.meeting_brief.opening_line}"`)
+              )
+            ),
+
+            // Professional background
+            p.sections?.professional_background && React.createElement('div', { className: 'section-card', style: { padding: '20px 24px' } },
+              React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 } },
+                React.createElement('div', { style: { width: 32, height: 32, borderRadius: 8, background: 'rgba(139,92,246,0.15)', border: '1px solid rgba(139,92,246,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' } },
+                  React.createElement(Briefcase, { size: 15, style: { color: 'var(--purple)' } })),
+                React.createElement('h3', { style: { fontFamily: 'Syne,sans-serif', fontWeight: 800, fontSize: '1rem', color: 'var(--text)' } }, 'Professional Background')
+              ),
+              React.createElement('div', { style: { display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))' } },
+                React.createElement('div', null,
+                  React.createElement('div', { style: { fontWeight: 600, fontSize: '0.78rem', color: 'var(--text3)', marginBottom: 10, textTransform: 'uppercase', letterSpacing: '0.04em' } }, 'Career Info'),
+                  React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
+                    [
+                      ['Current Role', p.sections.professional_background.current_role],
+                      ['Company', p.sections.professional_background.current_company],
+                      ['Experience', p.sections.professional_background.years_experience],
+                    ].filter(([, v]) => v && v !== 'Insufficient data').map(([label, val]) =>
+                      React.createElement('div', { key: label, style: { display: 'flex', gap: 6, alignItems: 'flex-start' } },
+                        React.createElement('span', { style: { color: 'var(--text3)', fontSize: '0.78rem', minWidth: 85 } }, label + ':'),
+                        React.createElement('span', { style: { color: 'var(--text)', fontSize: '0.82rem', fontWeight: 500 } }, val)
+                      )
+                    )
+                  ),
+                  (p.sections.professional_background.specializations || []).length > 0 && React.createElement('div', { style: { marginTop: 12 } },
+                    React.createElement('div', { style: { fontWeight: 600, fontSize: '0.78rem', color: 'var(--text3)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.04em' } }, 'Specializations'),
+                    React.createElement('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
+                      (p.sections.professional_background.specializations || []).map((s, i) =>
+                        React.createElement('span', { key: i, className: 'source-pill' }, s)
+                      )
+                    )
+                  )
+                ),
+                React.createElement('div', null,
+                  (p.sections.professional_background.notable_achievements || []).length > 0 && React.createElement('div', { marginBottom: 12 },
+                    React.createElement('div', { style: { fontWeight: 600, fontSize: '0.78rem', color: 'var(--text3)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.04em' } }, 'Notable Achievements'),
+                    React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+                      (p.sections.professional_background.notable_achievements || []).map((a, i) =>
+                        React.createElement('div', { key: i, style: { display: 'flex', gap: 8, alignItems: 'flex-start' } },
+                          React.createElement(Award, { size: 12, style: { color: 'var(--amber)', flexShrink: 0, marginTop: 2 } }),
+                          React.createElement('span', { style: { color: 'var(--text2)', fontSize: '0.82rem', lineHeight: 1.5 } }, a)
+                        )
+                      )
+                    )
+                  ),
+                  (p.sections.professional_background.education || []).length > 0 && React.createElement('div', { style: { marginTop: 12 } },
+                    React.createElement('div', { style: { fontWeight: 600, fontSize: '0.78rem', color: 'var(--text3)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.04em' } }, 'Education'),
+                    (p.sections.professional_background.education || []).map((e, i) =>
+                      React.createElement('div', { key: i, style: { display: 'flex', gap: 8, alignItems: 'flex-start', marginBottom: 6 } },
+                        React.createElement(GraduationCap, { size: 12, style: { color: 'var(--purple)', flexShrink: 0, marginTop: 2 } }),
+                        React.createElement('span', { style: { color: 'var(--text2)', fontSize: '0.82rem' } }, `${e.degree || ''} ${e.field ? `in ${e.field}` : ''} · ${e.institution || ''} ${e.year ? `(${e.year})` : ''}`)
+                      )
+                    )
+                  )
+                )
+              ),
+              // Technologies
+              (p.sections.professional_background.technologies || []).length > 0 && React.createElement('div', { style: { marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--border)' } },
+                React.createElement('div', { style: { fontWeight: 600, fontSize: '0.78rem', color: 'var(--text3)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.04em' } }, 'Technologies & Tools'),
+                React.createElement('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
+                  (p.sections.professional_background.technologies || []).map((t, i) =>
+                    React.createElement('span', {
+                      key: i, style: {
+                        padding: '3px 10px', borderRadius: 9999,
+                        background: 'var(--surface)', border: '1px solid var(--border)',
+                        color: 'var(--text2)', fontSize: '0.72rem', fontFamily: 'JetBrains Mono,monospace'
+                      }
+                    }, t)
+                  )
+                )
+              )
+            ),
+
+            // Conversation starters
+            p.sections?.conversation_starters && React.createElement('div', { className: 'section-card', style: { padding: '20px 24px' } },
+              React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 } },
+                React.createElement('div', { style: { width: 32, height: 32, borderRadius: 8, background: 'rgba(16,185,129,0.15)', border: '1px solid rgba(16,185,129,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' } },
+                  React.createElement(Coffee, { size: 15, style: { color: 'var(--green)' } })),
+                React.createElement('h3', { style: { fontFamily: 'Syne,sans-serif', fontWeight: 800, fontSize: '1rem', color: 'var(--text)' } }, 'Conversation Starters')
+              ),
+              React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
+                (p.sections.conversation_starters || []).map((cs, i) =>
+                  React.createElement('div', {
+                    key: i,
+                    style: {
+                      padding: '14px 18px', background: 'var(--glass-bg)', border: '1px solid var(--border)',
+                      borderRadius: 12, cursor: 'pointer', transition: 'all 0.2s',
+                      borderLeft: `3px solid ${['var(--accent)', 'var(--purple)', 'var(--green)'][i % 3]}`
+                    },
+                    onClick: () => setConvOpen(convOpen === i ? null : i)
+                  },
+                    React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: convOpen === i ? 10 : 0 } },
+                      React.createElement('div', { style: { display: 'flex', gap: 8, alignItems: 'center' } },
+                        React.createElement('span', {
+                          style: {
+                            fontSize: '0.68rem', fontWeight: 700, fontFamily: 'Syne,sans-serif',
+                            padding: '2px 8px', borderRadius: 9999,
+                            background: cs.expected_enthusiasm === 'HIGH' ? 'var(--green)22' : 'var(--amber)22',
+                            color: cs.expected_enthusiasm === 'HIGH' ? 'var(--green)' : 'var(--amber)',
+                            border: `1px solid ${cs.expected_enthusiasm === 'HIGH' ? 'var(--green)44' : 'var(--amber)44'}`
+                          }
+                        }, cs.expected_enthusiasm || 'MEDIUM'),
+                        React.createElement('span', { style: { fontWeight: 700, color: 'var(--text)', fontSize: '0.88rem', fontFamily: 'Syne,sans-serif' } }, cs.topic)
+                      ),
+                      React.createElement(convOpen === i ? ChevronUp : ChevronDown, { size: 15, style: { color: 'var(--text3)' } })
+                    ),
+                    convOpen === i && React.createElement('div', { style: { marginTop: 8 } },
+                      React.createElement('p', { style: { color: 'var(--text3)', fontSize: '0.78rem', marginBottom: 8 } }, cs.rationale),
+                      React.createElement('div', {
+                        style: {
+                          padding: '10px 14px', background: 'var(--badge-bg)', border: '1px dashed var(--border2)',
+                          borderRadius: 8, color: 'var(--text2)', fontSize: '0.85rem', fontStyle: 'italic', lineHeight: 1.6
+                        }
+                      }, `"${cs.question}"`),
+                      cs.evidence && React.createElement('p', { style: { color: 'var(--text3)', fontSize: '0.72rem', marginTop: 6, fontStyle: 'italic' } }, `Evidence: ${cs.evidence}`)
+                    )
+                  )
+                )
+              )
+            ),
+
+            // Relationship intelligence
+            p.relationship_intelligence && React.createElement('div', { className: 'section-card', style: { padding: '20px 24px' } },
+              React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 } },
+                React.createElement('div', { style: { width: 32, height: 32, borderRadius: 8, background: 'rgba(14,165,233,0.15)', border: '1px solid var(--border2)', display: 'flex', alignItems: 'center', justifyContent: 'center' } },
+                  React.createElement(Network, { size: 15, style: { color: 'var(--accent)' } })),
+                React.createElement('h3', { style: { fontFamily: 'Syne,sans-serif', fontWeight: 800, fontSize: '1rem', color: 'var(--text)' } }, 'Relationship Intelligence')
+              ),
+              React.createElement('div', { style: { display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))' } },
+                [
+                  ['Industries', p.relationship_intelligence.mutual_industries, 'var(--accent)'],
+                  ['Expertise', p.relationship_intelligence.overlapping_expertise, 'var(--purple)'],
+                  ['Topics', p.relationship_intelligence.topic_overlap, 'var(--green)'],
+                  ['Events', p.relationship_intelligence.conference_overlap, 'var(--amber)'],
+                ].filter(([, arr]) => arr?.length > 0).map(([label, arr, color]) =>
+                  React.createElement('div', { key: label },
+                    React.createElement('div', { style: { fontWeight: 600, fontSize: '0.72rem', color: 'var(--text3)', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' } }, label),
+                    React.createElement('div', { style: { display: 'flex', gap: 5, flexWrap: 'wrap' } },
+                      arr.slice(0, 5).map((item, i) =>
+                        React.createElement('span', {
+                          key: i, style: {
+                            padding: '3px 8px', borderRadius: 9999, fontSize: '0.7rem', fontWeight: 500,
+                            background: `${color}15`, color, border: `1px solid ${color}33`
+                          }
+                        }, item)
+                      )
+                    )
+                  )
+                )
+              ),
+              p.relationship_intelligence.networking_relevance && React.createElement('div', { style: { marginTop: 14, padding: '12px 16px', background: 'var(--badge-bg)', border: '1px solid var(--border2)', borderRadius: 10 } },
+                React.createElement('p', { style: { color: 'var(--text2)', fontSize: '0.85rem', lineHeight: 1.6 } },
+                  React.createElement('span', { style: { fontWeight: 600, color: 'var(--accent)' } }, '🎯 Strategic Value: '),
+                  p.relationship_intelligence.networking_relevance
+                )
+              ),
+              p.relationship_intelligence.warm_intro_path && React.createElement('div', { style: { marginTop: 8, padding: '10px 14px', background: 'rgba(16,185,129,0.06)', border: '1px solid rgba(16,185,129,0.2)', borderRadius: 10 } },
+                React.createElement('p', { style: { color: 'var(--text2)', fontSize: '0.82rem', lineHeight: 1.6 } },
+                  React.createElement('span', { style: { fontWeight: 600, color: 'var(--green)' } }, '🤝 Intro Path: '),
+                  p.relationship_intelligence.warm_intro_path
+                )
+              ),
+              (p.relationship_intelligence.conversation_bridges || []).length > 0 && React.createElement('div', { style: { marginTop: 14 } },
+                React.createElement('div', { style: { fontWeight: 600, fontSize: '0.72rem', color: 'var(--text3)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' } }, '🌉 Conversation Bridges'),
+                (p.relationship_intelligence.conversation_bridges || []).map((b, i) =>
+                  React.createElement('div', { key: i, style: { display: 'flex', gap: 8, alignItems: 'flex-start', marginBottom: 6 } },
+                    React.createElement(ArrowRight, { size: 12, style: { color: 'var(--accent)', flexShrink: 0, marginTop: 2 } }),
+                    React.createElement('span', { style: { color: 'var(--text2)', fontSize: '0.82rem', lineHeight: 1.5 } }, b)
+                  )
+                )
+              )
+            ),
+
+            // Risk flags
+            p.risk_flags?.found && React.createElement('div', {
+              style: {
+                padding: '16px 20px', borderRadius: 14,
+                background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.25)'
+              }
+            },
+              React.createElement('div', { style: { display: 'flex', gap: 8, alignItems: 'center', marginBottom: 10 } },
+                React.createElement(AlertCircle, { size: 16, style: { color: 'var(--red)' } }),
+                React.createElement('span', { style: { fontWeight: 700, color: 'var(--red)', fontFamily: 'Syne,sans-serif', fontSize: '0.9rem' } }, 'Risk Flags Identified')
+              ),
+              (p.risk_flags.flags || []).map((f, i) =>
+                React.createElement('div', { key: i, style: { color: 'var(--text2)', fontSize: '0.83rem', marginBottom: 4 } }, `• ${f}`)
+              )
+            )
+          ),
+
+          // TIMELINE TAB
+          tab === 'timeline' && React.createElement('div', { className: 'section-card', style: { padding: '24px' } },
+            React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 } },
+              React.createElement(Clock, { size: 16, style: { color: 'var(--accent)' } }),
+              React.createElement('h3', { style: { fontFamily: 'Syne,sans-serif', fontWeight: 800, fontSize: '1rem', color: 'var(--text)' } }, 'Career & Life Timeline')
+            ),
+            React.createElement(Timeline, { events: p.timeline || [] })
+          ),
+
+          // RELATIONSHIP GRAPH TAB
+          tab === 'relationship' && React.createElement('div', { className: 'section-card', style: { padding: '24px' } },
+            React.createElement('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 } },
+              React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
+                React.createElement(Network, { size: 16, style: { color: 'var(--accent)' } }),
+                React.createElement('h3', { style: { fontFamily: 'Syne,sans-serif', fontWeight: 800, fontSize: '1rem', color: 'var(--text)' } }, 'Relationship Network Graph')
+              ),
+              React.createElement('span', { style: { fontSize: '0.72rem', color: 'var(--text3)' } }, 'Hover nodes to highlight')
+            ),
+            React.createElement(RelationshipGraph, {
+              nodes: p.relationship_intelligence?.graph_nodes || [],
+              edges: p.relationship_intelligence?.graph_edges || []
+            }),
+            // Public presence
+            p.sections?.public_presence && React.createElement('div', { style: { marginTop: 20, paddingTop: 20, borderTop: '1px solid var(--border)' } },
+              React.createElement('div', { style: { fontWeight: 700, fontSize: '0.8rem', color: 'var(--text2)', marginBottom: 12, fontFamily: 'Syne,sans-serif', textTransform: 'uppercase', letterSpacing: '0.04em' } }, 'Online Profiles'),
+              React.createElement('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+                (p.sections.public_presence.online_profiles || []).filter(op => op.url && op.url !== 'URL if found').map((op, i) =>
+                  React.createElement('a', {
+                    key: i, href: op.url, target: '_blank', rel: 'noopener noreferrer',
+                    className: 'source-pill', style: { textDecoration: 'none' }
+                  },
+                    React.createElement(Globe, { size: 11 }), op.platform
+                  )
+                )
+              )
+            )
+          ),
+
+          // COMMUNICATION STYLE TAB
+          tab === 'communication' && p.communication_style && React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 16 } },
+            React.createElement('div', { className: 'section-card', style: { padding: '24px' } },
+              React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 18 } },
+                React.createElement(MessageSquare, { size: 16, style: { color: 'var(--accent)' } }),
+                React.createElement('h3', { style: { fontFamily: 'Syne,sans-serif', fontWeight: 800, fontSize: '1rem', color: 'var(--text)' } }, 'Communication Style Analysis')
+              ),
+              React.createElement('div', {
+                style: {
+                  padding: '12px 16px', background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.2)',
+                  borderRadius: 10, marginBottom: 18, display: 'flex', gap: 8, alignItems: 'flex-start'
+                }
+              },
+                React.createElement(Info, { size: 13, style: { color: 'var(--amber)', flexShrink: 0, marginTop: 1 } }),
+                React.createElement('p', { style: { fontSize: '0.78rem', color: 'var(--text3)', lineHeight: 1.6 } },
+                  p.communication_style.confidence_note || 'Communication style is inferred from publicly observable behavior only and should be used as a guide, not a definitive assessment.')
+              ),
+              React.createElement('div', { style: { display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))' } },
+                [
+                  ['🎯 Overall Tone', p.communication_style.overall_tone],
+                  ['✍️ Writing Style', p.communication_style.writing_style],
+                  ['🗣️ Speaking Pattern', p.communication_style.speaking_pattern],
+                  ['📱 Social Media', p.communication_style.social_media_presence],
+                  ['📨 Response Style', p.communication_style.response_style],
+                  ['📡 Best Channel', p.communication_style.optimal_outreach_channel],
+                ].filter(([, v]) => v && v !== 'Insufficient data').map(([label, val]) =>
+                  React.createElement('div', { key: label, style: { padding: '14px', background: 'var(--glass-bg)', border: '1px solid var(--border)', borderRadius: 10 } },
+                    React.createElement('div', { style: { fontWeight: 700, fontSize: '0.75rem', color: 'var(--text3)', marginBottom: 6, fontFamily: 'Syne,sans-serif', textTransform: 'uppercase', letterSpacing: '0.04em' } }, label),
+                    React.createElement('p', { style: { color: 'var(--text2)', fontSize: '0.85rem', lineHeight: 1.6 } }, val)
+                  )
+                )
+              ),
+              (p.communication_style.likely_preferences || []).length > 0 && React.createElement('div', { style: { marginTop: 16 } },
+                React.createElement('div', { style: { fontWeight: 600, fontSize: '0.72rem', color: 'var(--text3)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.04em' } }, 'Likely Preferences'),
+                React.createElement('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
+                  (p.communication_style.likely_preferences || []).map((pref, i) =>
+                    React.createElement('span', { key: i, className: 'source-pill' }, pref)
+                  )
+                )
+              ),
+              (p.communication_style.engagement_signals || []).length > 0 && React.createElement('div', { style: { marginTop: 14 } },
+                React.createElement('div', { style: { fontWeight: 600, fontSize: '0.72rem', color: 'var(--text3)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.04em' } }, 'Observable Engagement Signals'),
+                (p.communication_style.engagement_signals || []).map((s, i) =>
+                  React.createElement('div', { key: i, style: { display: 'flex', gap: 8, alignItems: 'flex-start', marginBottom: 6 } },
+                    React.createElement(Activity, { size: 11, style: { color: 'var(--accent)', flexShrink: 0, marginTop: 3 } }),
+                    React.createElement('span', { style: { color: 'var(--text2)', fontSize: '0.83rem', lineHeight: 1.5 } }, s)
+                  )
+                )
+              )
+            )
+          ),
+
+          // SOURCES TAB
+          tab === 'sources' && React.createElement('div', { className: 'section-card', style: { padding: '24px' } },
+            React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 } },
+              React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
+                React.createElement(Shield, { size: 16, style: { color: 'var(--accent)' } }),
+                React.createElement('h3', { style: { fontFamily: 'Syne,sans-serif', fontWeight: 800, fontSize: '1rem', color: 'var(--text)' } }, 'Source Evidence')
+              ),
+              p.source_analysis && React.createElement('div', { style: { display: 'flex', gap: 10 } },
+                React.createElement('span', { style: { fontSize: '0.75rem', color: 'var(--text3)' } }, `${p.source_analysis.total_sources || 0} total · ${p.source_analysis.high_quality_sources || 0} high quality`),
+                React.createElement('span', {
+                  style: {
+                    padding: '2px 8px', borderRadius: 9999, fontSize: '0.7rem', fontWeight: 700,
+                    background: 'var(--green)22', color: 'var(--green)', border: '1px solid var(--green)44'
+                  }
+                }, p.source_analysis.source_diversity || '?')
+              )
+            ),
+            p.source_analysis && React.createElement('div', {
+              style: {
+                padding: '10px 14px', background: 'var(--badge-bg)', border: '1px solid var(--border2)',
+                borderRadius: 10, marginBottom: 16, fontSize: '0.82rem', color: 'var(--text2)', lineHeight: 1.6
+              }
+            }, p.source_analysis.coverage_assessment || ''),
+            React.createElement(SourceEvidence, { sources: p.source_analysis?.primary_sources || [] })
+          ),
+
+          // CONFIDENCE TAB
+          tab === 'confidence' && p.confidence_analysis && React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 16 } },
+            React.createElement('div', { className: 'section-card', style: { padding: '24px' } },
+              React.createElement('div', { style: { display: 'flex', gap: 24, alignItems: 'center', marginBottom: 24, flexWrap: 'wrap' } },
+                React.createElement('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center' } },
+                  React.createElement(ScoreRing, { score: p.confidence_analysis.overall_score || 50, size: 100 }),
+                  React.createElement('div', { style: { fontFamily: 'Syne,sans-serif', fontWeight: 800, fontSize: '0.85rem', color: 'var(--text)', marginTop: 8 } }, 'Overall Score'),
+                  React.createElement('div', { style: { fontSize: '0.75rem', color: getConfColor(p.confidence_analysis.overall_score || 50) } }, confidenceBadge(p.confidence_analysis.overall_score || 50).label)
+                ),
+                React.createElement('div', { style: { flex: 1, minWidth: 200 } },
+                  React.createElement('h3', { style: { fontFamily: 'Syne,sans-serif', fontWeight: 800, fontSize: '1rem', color: 'var(--text)', marginBottom: 14 } }, 'Confidence Breakdown'),
+                  React.createElement(ConfidenceBreakdown, { breakdown: p.confidence_analysis.breakdown })
+                )
+              ),
+              React.createElement('div', { style: { display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))' } },
+                React.createElement('div', null,
+                  React.createElement('div', { style: { fontWeight: 700, fontSize: '0.75rem', color: 'var(--green)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.04em' } }, '✅ High-Confidence Facts'),
+                  (p.confidence_analysis.high_confidence_facts || []).map((f, i) =>
+                    React.createElement('div', { key: i, style: { display: 'flex', gap: 6, marginBottom: 5 } },
+                      React.createElement(CheckCircle, { size: 12, style: { color: 'var(--green)', flexShrink: 0, marginTop: 2 } }),
+                      React.createElement('span', { style: { color: 'var(--text2)', fontSize: '0.82rem', lineHeight: 1.5 } }, f)
+                    )
+                  )
+                ),
+                React.createElement('div', null,
+                  React.createElement('div', { style: { fontWeight: 700, fontSize: '0.75rem', color: 'var(--amber)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.04em' } }, '⚠️ Uncertain Claims'),
+                  (p.confidence_analysis.uncertain_claims || []).map((f, i) =>
+                    React.createElement('div', { key: i, style: { display: 'flex', gap: 6, marginBottom: 5 } },
+                      React.createElement(AlertCircle, { size: 12, style: { color: 'var(--amber)', flexShrink: 0, marginTop: 2 } }),
+                      React.createElement('span', { style: { color: 'var(--text2)', fontSize: '0.82rem', lineHeight: 1.5 } }, f)
+                    )
+                  ),
+                  React.createElement('div', { style: { fontWeight: 700, fontSize: '0.75rem', color: 'var(--red)', marginBottom: 8, marginTop: 12, textTransform: 'uppercase', letterSpacing: '0.04em' } }, '🕳️ Data Gaps'),
+                  (p.confidence_analysis.data_gaps || []).map((f, i) =>
+                    React.createElement('div', { key: i, style: { display: 'flex', gap: 6, marginBottom: 5 } },
+                      React.createElement(Minus, { size: 12, style: { color: 'var(--red)', flexShrink: 0, marginTop: 2 } }),
+                      React.createElement('span', { style: { color: 'var(--text2)', fontSize: '0.82rem', lineHeight: 1.5 } }, f)
+                    )
+                  )
+                )
+              )
+            )
+          )
+        )
+      );
+    };
+
+    // ─── MAIN APP ─────────────────────────────────────────────────────────────────
+    const App = () => {
+      const [theme, setTheme] = useState(getStored('ps_theme', 'dark'));
+      const [mode, setMode] = useState('person');
+      const [query, setQuery] = useState('');
+      const [company, setCompany] = useState('');
+      const [scanning, setScanning] = useState(false);
+      const [scanMessages, setScanMessages] = useState([]);
+      const [progress, setProgress] = useState(0);
+      const [candidates, setCandidates] = useState(null);
+      const [profile, setProfile] = useState(null);
+      const [rawSources, setRawSources] = useState([]);
+      const [error, setError] = useState('');
+      const [showSettings, setShowSettings] = useState(false);
+      const [apiKeys, setApiKeys] = useState({
+        openrouter: getStored('ps_or_key', ''),
+        tavily: getStored('ps_tv_key', ''),
+      });
+
+      // Theme effect
+      useEffect(() => {
+        document.documentElement.setAttribute('data-theme', theme);
+        setStored('ps_theme', theme);
+      }, [theme]);
+
+      const isConfigured = apiKeys.openrouter && apiKeys.tavily;
+
+      const handleSaveKeys = (keys) => {
+        setApiKeys(keys);
+        setStored('ps_or_key', keys.openrouter);
+        setStored('ps_tv_key', keys.tavily);
+      };
+
+      const addMsg = (msg) => setScanMessages(prev => [...prev, msg]);
+      const setProgressSmooth = (target) => setProgress(target);
+
+      const runScan = async () => {
+        if (!query.trim() || !isConfigured) return;
+        setError('');
+        setScanning(true);
+        setScanMessages([]);
+        setProgress(0);
+        setCandidates(null);
+        setProfile(null);
+
+        try {
+          addMsg(SCAN_MESSAGES[0]); setProgressSmooth(5);
+          const queries = mode === 'company' ? buildCompanyQueries(query) : buildPersonQueries(query, company);
+          addMsg(SCAN_MESSAGES[1]); setProgressSmooth(15);
+
+          const searchResults = await parallelSearch(queries, apiKeys.tavily, 3);
+          const allResults = deduplicateResults(searchResults.flat().filter(Boolean));
+          setRawSources(allResults);
+
+          addMsg(SCAN_MESSAGES[2]); setProgressSmooth(35);
+
+          if (mode === 'person') {
+            // Identity resolution
+            addMsg(SCAN_MESSAGES[3]); setProgressSmooth(45);
+            const identityRaw = await callOpenRouter(buildIdentityPrompt(query, allResults, mode), apiKeys.openrouter);
+            const identityData = parseLLMJSON(identityRaw);
+            const cands = identityData?.candidates || [];
+
+            if (cands.length > 1) {
+              setScanning(false);
+              setCandidates(cands);
+              return;
+            }
+
+            const candidate = cands[0] || null;
+            addMsg(SCAN_MESSAGES[4]); setProgressSmooth(60);
+            addMsg(SCAN_MESSAGES[5]); setProgressSmooth(72);
+
+            const profileRaw = await callOpenRouter(buildProfilePrompt(query, candidate, allResults, mode), apiKeys.openrouter);
+            const profileData = parseLLMJSON(profileRaw);
+
+            addMsg(SCAN_MESSAGES[6]); setProgressSmooth(88);
+            addMsg(SCAN_MESSAGES[7]); setProgressSmooth(96);
+            await sleep(600);
+            setProgressSmooth(100);
+            await sleep(400);
+            setProfile(profileData);
+          } else {
+            addMsg(SCAN_MESSAGES[3]); setProgressSmooth(55);
+            addMsg(SCAN_MESSAGES[5]); setProgressSmooth(70);
+            const profileRaw = await callOpenRouter(buildProfilePrompt(query, null, allResults, mode), apiKeys.openrouter);
+            const profileData = parseLLMJSON(profileRaw);
+            addMsg(SCAN_MESSAGES[6]); setProgressSmooth(90);
+            addMsg(SCAN_MESSAGES[7]); setProgressSmooth(100);
+            await sleep(500);
+            setProfile(profileData);
+          }
+        } catch (e) {
+          setError(e.message || 'An unexpected error occurred. Please try again.');
+        } finally {
+          setScanning(false);
+        }
+      };
+
+      const handleCandidateSelect = async (candidate) => {
+        setScanning(true);
+        setScanMessages([]);
+        setProgress(50);
+        setCandidates(null);
+        try {
+          addMsg(SCAN_MESSAGES[4]); setProgressSmooth(60);
+          addMsg(SCAN_MESSAGES[5]); setProgressSmooth(72);
+          const profileRaw = await callOpenRouter(buildProfilePrompt(query, candidate, rawSources, mode), apiKeys.openrouter);
+          const profileData = parseLLMJSON(profileRaw);
+          addMsg(SCAN_MESSAGES[6]); setProgressSmooth(90);
+          addMsg(SCAN_MESSAGES[7]); setProgressSmooth(100);
+          await sleep(400);
+          setProfile(profileData);
+        } catch (e) {
+          setError(e.message || 'Failed to generate profile. Please try again.');
+        } finally {
+          setScanning(false);
+        }
+      };
+
+      const handleReset = () => {
+        setProfile(null);
+        setCandidates(null);
+        setError('');
+        setQuery('');
+        setCompany('');
+        setProgress(0);
+        setScanMessages([]);
+      };
+
+      return React.createElement(React.Fragment, null,
+        // Scan overlay
+        scanning && React.createElement(ScanOverlay, { messages: scanMessages, progress }),
+
+        // Settings modal
+        showSettings && React.createElement(SettingsModal, {
+          onClose: () => setShowSettings(false),
+          onSave: handleSaveKeys,
+          initialKeys: apiKeys
+        }),
+
+        React.createElement('div', { style: { position: 'relative', zIndex: 1, minHeight: '100vh' } },
+
+          // Header
+          React.createElement('header', {
+            className: 'glass sticky top-0',
+            style: {
+              zIndex: 40, padding: '14px 24px', borderBottom: '1px solid var(--glass-border)',
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between'
+            }
+          },
+            // Logo
+            React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }, onClick: handleReset },
+              React.createElement('div', {
+                style: {
+                  width: 38, height: 38, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  background: 'linear-gradient(135deg,rgba(14,165,233,0.25),rgba(14,165,233,0.1))',
+                  border: '1px solid var(--border2)', boxShadow: '0 0 20px var(--accent-glow)'
+                }
+              },
+                React.createElement(Radar, { size: 18, style: { color: 'var(--accent)' } })
+              ),
+              React.createElement('div', null,
+                React.createElement('span', { style: { fontFamily: 'Syne,sans-serif', fontWeight: 800, fontSize: '1.1rem', color: 'var(--text)', letterSpacing: '-0.02em' } }, 'Profile'),
+                React.createElement('span', { style: { fontFamily: 'Syne,sans-serif', fontWeight: 800, fontSize: '1.1rem', color: 'var(--accent)', letterSpacing: '-0.02em' } }, 'Scanner')
+              )
+            ),
+
+            // Center badges
+            React.createElement('div', { style: { display: 'none', '@media(min-width:768px)': { display: 'flex' } } },
+              React.createElement('div', {
+                style: {
+                  display: 'flex', alignItems: 'center', gap: 6, padding: '5px 8px', borderRadius: 10,
+                  background: 'var(--surface)', border: '1px solid var(--border)'
+                }
+              },
+                React.createElement('span', { style: { padding: '3px 10px', borderRadius: 7, fontSize: '0.72rem', fontWeight: 700, background: 'var(--badge-bg)', color: 'var(--accent)', fontFamily: 'Syne,sans-serif' } }, '✦ AI Powered'),
+                React.createElement('span', { style: { width: 1, height: 14, background: 'var(--border)', display: 'inline-block' } }),
+                React.createElement('span', { style: { padding: '3px 10px', fontSize: '0.72rem', color: 'var(--text3)' } }, 'OpenRouter'),
+                React.createElement('span', { style: { width: 1, height: 14, background: 'var(--border)', display: 'inline-block' } }),
+                React.createElement('span', { style: { padding: '3px 10px', fontSize: '0.72rem', color: 'var(--text3)' } }, 'Tavily Search')
+              )
+            ),
+
+            // Right controls
+            React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
+              // Theme toggle
+              React.createElement('button', {
+                className: 'theme-toggle',
+                style: {
+                  width: 36, height: 36, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text2)', cursor: 'pointer'
+                },
+                onClick: () => setTheme(t => t === 'dark' ? 'light' : 'dark')
+              },
+                theme === 'dark' ? React.createElement(Sun, { size: 15 }) : React.createElement(Moon, { size: 15 })
+              ),
+
+              // Settings
+              React.createElement('button', {
+                onClick: () => setShowSettings(true),
+                style: {
+                  display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 10, fontSize: '0.8rem',
+                  background: isConfigured ? 'rgba(16,185,129,0.1)' : 'rgba(248,113,113,0.1)',
+                  border: `1px solid ${isConfigured ? 'rgba(16,185,129,0.25)' : 'rgba(248,113,113,0.25)'}`,
+                  color: isConfigured ? 'var(--green)' : 'var(--red)', cursor: 'pointer', fontWeight: 600,
+                  transition: 'all 0.2s'
+                }
+              },
+                React.createElement(Settings, { size: 13 }),
+                React.createElement('span', null, isConfigured ? 'Configured' : 'Setup Required')
+              )
+            )
+          ),
+
+          // Main content
+          React.createElement('main', { style: { position: 'relative' } },
+            // Background decorations
+            React.createElement('div', { style: { position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0 } },
+              React.createElement('div', { className: 'orb', style: { width: 600, height: 600, background: 'radial-gradient(circle,var(--accent-glow),transparent 70%)', top: '-10%', right: '-5%' } }),
+              React.createElement('div', { className: 'orb', style: { width: 400, height: 400, background: 'radial-gradient(circle,rgba(139,92,246,0.06),transparent 70%)', bottom: '10%', left: '-5%' } })
+            ),
+
+            React.createElement('div', { style: { position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '48px 24px 80px' } },
+
+              // Hero + Search (only when no results)
+              !profile && !candidates && React.createElement(React.Fragment, null,
+                // Hero
+                React.createElement('div', { style: { textAlign: 'center', marginBottom: 36, maxWidth: 640 } },
+                  React.createElement('div', {
+                    style: {
+                      display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 16px',
+                      borderRadius: 9999, background: 'var(--badge-bg)', border: '1px solid var(--border2)',
+                      color: 'var(--accent)', fontSize: '0.78rem', fontWeight: 700, marginBottom: 20,
+                      fontFamily: 'Syne,sans-serif', animation: 'slideUp 0.6s ease forwards'
+                    }
+                  },
+                    React.createElement(Radar, { size: 13 }), 'AI Relationship Intelligence Platform'
+                  ),
+                  React.createElement('h1', {
+                    className: 'hero-heading gradient-heading',
+                    style: {
+                      fontFamily: 'Syne,sans-serif', fontWeight: 800,
+                      fontSize: 'clamp(2rem,5vw,3.2rem)', lineHeight: 1.12,
+                      marginBottom: 16, animation: 'slideUp 0.6s ease 0.1s both'
+                    }
+                  }, 'Professional Research Workspace'),
+                  React.createElement('p', {
+                    style: {
+                      color: 'var(--text3)', fontSize: '0.95rem', lineHeight: 1.7,
+                      animation: 'slideUp 0.6s ease 0.2s both'
+                    }
+                  }, 'Generate comprehensive intelligence briefings on any professional or organization. Powered by AI and real-time web search.')
+                ),
+
+                // Mode tabs
+                React.createElement('div', {
+                  style: {
+                    display: 'flex', padding: 5, borderRadius: 16, marginBottom: 28,
+                    background: 'var(--surface)', border: '1px solid var(--border)',
+                    animation: 'slideUp 0.6s ease 0.15s both'
+                  }
+                },
+                  ['person', 'company'].map(m =>
+                    React.createElement('button', {
+                      key: m,
+                      className: `tab-btn ${mode === m ? 'active' : ''}`,
+                      style: {
+                        display: 'flex', alignItems: 'center', gap: 8, padding: '10px 24px', borderRadius: 12,
+                        fontFamily: 'Syne,sans-serif', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer', border: '1px solid transparent',
+                        color: mode === m ? 'var(--accent)' : 'var(--text3)',
+                        background: mode === m ? 'var(--glass-bg)' : 'transparent',
+                        borderColor: mode === m ? 'var(--border2)' : 'transparent',
+                        boxShadow: mode === m ? 'var(--card-shadow)' : 'none'
+                      },
+                      onClick: () => setMode(m)
+                    },
+                      React.createElement(m === 'person' ? User : Building2, { size: 14 }),
+                      m === 'person' ? 'Person' : 'Company'
+                    )
+                  )
+                ),
+
+                // Search box
+                React.createElement('div', { style: { width: '100%', maxWidth: 580, animation: 'slideUp 0.6s ease 0.2s both' } },
+                  React.createElement('div', {
+                    style: {
+                      background: 'var(--glass-bg)', border: '1px solid var(--border)',
+                      borderRadius: 18, padding: '6px 6px 6px 20px', marginBottom: 12,
+                      boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
+                      display: 'flex', alignItems: 'center', gap: 12,
+                      transition: 'all 0.2s'
+                    }
+                  },
+                    React.createElement('div', { style: { width: 36, height: 36, borderRadius: 10, background: 'var(--badge-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 } },
+                      React.createElement(mode === 'person' ? User : Building2, { size: 15, style: { color: 'var(--accent)' } })
+                    ),
+                    React.createElement('input', {
+                      type: 'text',
+                      placeholder: mode === 'person' ? 'Enter full name, LinkedIn URL…' : 'Enter company name or domain…',
+                      value: query, onChange: e => setQuery(e.target.value),
+                      onKeyDown: e => e.key === 'Enter' && runScan(),
+                      style: {
+                        flex: 1, background: 'transparent', border: 'none', outline: 'none',
+                        fontSize: '1rem', color: 'var(--text)', padding: '8px 0'
+                      }
+                    }),
+                    React.createElement('button', {
+                      disabled: !query.trim() || !isConfigured,
+                      className: 'btn-primary',
+                      style: {
+                        padding: '10px 22px', borderRadius: 12, fontSize: '0.88rem',
+                        cursor: query.trim() && isConfigured ? 'pointer' : 'not-allowed',
+                        display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap'
+                      },
+                      onClick: runScan
+                    },
+                      React.createElement(Zap, { size: 14 }), 'Scan'
+                    )
+                  ),
+                  mode === 'person' && React.createElement('input', {
+                    type: 'text',
+                    placeholder: 'Company name (optional — improves accuracy)',
+                    value: company, onChange: e => setCompany(e.target.value),
+                    onKeyDown: e => e.key === 'Enter' && runScan(),
+                    style: {
+                      width: '100%', padding: '11px 16px', borderRadius: 12,
+                      fontSize: '0.85rem', border: '1px solid var(--border)'
+                    }
+                  })
+                ),
+
+                // Error
+                error && React.createElement('div', {
+                  style: {
+                    maxWidth: 580, width: '100%', marginTop: 16, padding: '12px 16px',
+                    borderRadius: 12, background: 'rgba(248,113,113,0.1)', border: '1px solid rgba(248,113,113,0.3)',
+                    color: 'var(--red)', fontSize: '0.85rem', display: 'flex', gap: 8, alignItems: 'flex-start'
+                  }
+                },
+                  React.createElement(AlertCircle, { size: 15, style: { flexShrink: 0, marginTop: 1 } }),
+                  error
+                ),
+
+                // Feature cards
+                React.createElement('div', {
+                  style: {
+                    display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(140px,1fr))',
+                    gap: 12, marginTop: 56, maxWidth: 640, width: '100%',
+                    animation: 'slideUp 0.6s ease 0.35s both'
+                  }
+                },
+                  [
+                    { icon: FileText, color: 'var(--accent)', bg: 'rgba(14,165,233,0.1)', label: 'Executive Briefing' },
+                    { icon: Network, color: 'var(--purple)', bg: 'rgba(139,92,246,0.1)', label: 'Relationship Graph' },
+                    { icon: Clock, color: 'var(--green)', bg: 'rgba(16,185,129,0.1)', label: 'Timeline' },
+                    { icon: Shield, color: 'var(--amber)', bg: 'rgba(245,158,11,0.1)', label: 'Source Evidence' },
+                  ].map(({ icon: Icon, color, bg, label }) =>
+                    React.createElement('div', {
+                      key: label, style: {
+                        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: '18px 14px',
+                        borderRadius: 16, textAlign: 'center',
+                        background: 'var(--glass-bg)', border: '1px solid var(--border)',
+                        boxShadow: 'var(--card-shadow)',
+                        transition: 'all 0.25s'
+                      }
+                    },
+                      React.createElement('div', { style: { width: 40, height: 40, borderRadius: 10, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center' } },
+                        React.createElement(Icon, { size: 18, style: { color } })
+                      ),
+                      React.createElement('span', { style: { fontSize: '0.78rem', color: 'var(--text2)', fontWeight: 600, fontFamily: 'Syne,sans-serif' } }, label)
+                    )
+                  )
+                ),
+
+                // Footer disclaimer
+                React.createElement('p', {
+                  style: {
+                    marginTop: 56, textAlign: 'center', fontSize: '0.72rem',
+                    color: 'var(--text3)', maxWidth: 500, lineHeight: 1.7
+                  }
+                },
+                  'ProfileScanner aggregates publicly available information only. Intended for professional research and meeting preparation. Not for surveillance or unlawful use.'
+                )
+              ),
+
+              // Candidates view
+              candidates && React.createElement('div', { style: { width: '100%', maxWidth: 620 } },
+                React.createElement(CandidateSelector, { candidates, onSelect: handleCandidateSelect }),
+                error && React.createElement('div', { style: { marginTop: 16, padding: '12px 16px', borderRadius: 12, background: 'rgba(248,113,113,0.1)', border: '1px solid rgba(248,113,113,0.3)', color: 'var(--red)', fontSize: '0.85rem' } }, error)
+              ),
+
+              // Profile view
+              profile && React.createElement(ProfileView, {
+                profile, name: query, mode,
+                onReset: handleReset,
+                rawSources
+              })
+            )
+          )
+        )
+      );
+    };
+
+    // Mount
+    const root = createRoot(document.getElementById('root'));
+    root.render(React.createElement(App));
+  </script>
+</body>
+
+</html>
